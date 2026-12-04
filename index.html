@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULTRON OS</title>
+<style>
+  :root { --bg: #050203; --red: #ff1e38; --text: #f5e6e8; }
+  body { background: #050203; color: var(--text); font-family: sans-serif; height: 100vh; display: flex; flex-direction: column; margin: 0; }
+  header { padding: 15px; text-align: center; border-bottom: 1px solid var(--red); font-weight: bold; letter-spacing: 1px; }
+  #chat { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .msg { padding: 10px 14px; border-radius: 6px; max-width: 80%; word-wrap: break-word; line-height: 1.4; }
+  .user { align-self: flex-end; background: #2a080c; border: 1px solid var(--red); }
+  .ai { align-self: flex-start; background: #120407; border: 1px solid #3d0c14; }
+  .input-bar { display: flex; padding: 12px; gap: 8px; border-top: 1px solid #22060a; }
+  input { flex: 1; padding: 12px; background: #000; border: 1px solid var(--red); color: #fff; border-radius: 5px; outline: none; }
+  button { padding: 12px 20px; background: var(--red); color: #fff; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+</style>
+</head>
+<body>
+<header>ULTRON OS v4.0 - SERVER CORE</header>
+<div id="chat"></div>
+<div class="input-bar">
+  <input type="text" id="userInput" placeholder="ULTRON-কে নির্দেশ দিন..." onkeydown="if(event.key==='Enter') send()">
+  <button onclick="send()">পাঠান</button>
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+
+async function loadHistory() {
+  try {
+    const res = await fetch("/history");
+    const data = await res.json();
+    data.forEach(m => {
+      const cls = m.role === "user" ? "user" : "ai";
+      const prefix = m.role === "user" ? "সামির: " : "ULTRON: ";
+      chat.innerHTML += `<div class="msg ${cls}">${prefix}${m.content}</div>`;
+    });
+    chat.scrollTop = chat.scrollHeight;
+  } catch (e) {}
+}
+
+async function send() {
+  const input = document.getElementById("userInput");
+  const text = input.value.trim();
+  if (!text) return;
+
+  chat.innerHTML += `<div class="msg user">সামির: ${text}</div>`;
+  input.value = "";
+  chat.scrollTop = chat.scrollHeight;
+
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Server Error");
+    chat.innerHTML += `<div class="msg ai">ULTRON: ${data.reply}</div>`;
+  } catch (e) {
+    chat.innerHTML += `<div class="msg ai">ত্রুটি: ${e.message}</div>`;
+  }
+  chat.scrollTop = chat.scrollHeight;
+}
+
+loadHistory();
+</script>
+</body>
+</html>
