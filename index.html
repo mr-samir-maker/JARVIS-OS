@@ -3,47 +3,145 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ULTRON OS</title>
+<title>ULTRON OS v6.0</title>
 <style>
-  :root { --bg: #050203; --red: #ff1e38; --text: #f5e6e8; }
-  body { background: #050203; color: var(--text); font-family: sans-serif; height: 100vh; display: flex; flex-direction: column; margin: 0; }
-  header { padding: 12px 15px; border-bottom: 1px solid var(--red); display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #0a0305; }
-  .title { font-weight: bold; letter-spacing: 1px; color: var(--red); font-size: 15px; }
+  :root { --bg: #040102; --red: #ff1e38; --dark-red: #3a070e; --text: #f5e6e8; }
+  * { box-sizing: border-box; }
+  body {
+    background: radial-gradient(circle at center, #140306 0%, #040102 100%);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    overflow: hidden;
+  }
+  header {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--red);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(10, 2, 4, 0.9);
+    box-shadow: 0 0 15px rgba(255, 30, 56, 0.25);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .core {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 10px var(--red), 0 0 20px var(--red);
+    animation: pulse 2s infinite;
+  }
+  .core.speaking { animation: speakPulse 0.4s infinite alternate; background: #ff6b7d; }
+  @keyframes pulse { 0%, 100% { opacity: 0.7; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.1); } }
+  @keyframes speakPulse { from { transform: scale(0.9); box-shadow: 0 0 8px var(--red); } to { transform: scale(1.35); box-shadow: 0 0 25px #ff4d63; } }
+  .title { font-weight: 800; letter-spacing: 1.5px; color: var(--red); font-size: 14px; }
   .controls { display: flex; gap: 6px; align-items: center; }
-  select { background: #140508; color: #fff; border: 1px solid var(--red); padding: 6px 8px; border-radius: 5px; font-size: 12px; outline: none; }
-  .clear-btn { background: transparent; border: 1px solid #55141d; color: #aaa; padding: 6px 8px; border-radius: 5px; font-size: 11px; cursor: pointer; }
-  #chat { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-  .msg { padding: 10px 14px; border-radius: 6px; max-width: 82%; word-wrap: break-word; line-height: 1.45; white-space: pre-wrap; }
-  .user { align-self: flex-end; background: #2a080c; border: 1px solid var(--red); }
-  .ai { align-self: flex-start; background: #120407; border: 1px solid #3d0c14; }
-  .input-bar { display: flex; padding: 12px; gap: 8px; border-top: 1px solid #22060a; background: #080204; }
-  input { flex: 1; padding: 12px; background: #000; border: 1px solid var(--red); color: #fff; border-radius: 5px; outline: none; }
-  button.send-btn { padding: 12px 18px; background: var(--red); color: #fff; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+  select, .icon-btn {
+    background: #140407; color: #fff; border: 1px solid var(--red);
+    padding: 6px 8px; border-radius: 5px; font-size: 11px; outline: none; cursor: pointer;
+  }
+  .icon-btn.off { border-color: #444; color: #777; }
+  #chat {
+    flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+    background-image: linear-gradient(rgba(255, 30, 56, 0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255, 30, 56, 0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .msg {
+    padding: 10px 14px; border-radius: 8px; max-width: 84%;
+    word-wrap: break-word; line-height: 1.5; white-space: pre-wrap; font-size: 14px;
+  }
+  .user { align-self: flex-end; background: rgba(42, 8, 12, 0.9); border: 1px solid var(--red); border-bottom-right-radius: 2px; }
+  .ai { align-self: flex-start; background: rgba(18, 4, 7, 0.95); border: 1px solid #4a0e17; border-left: 3px solid var(--red); border-bottom-left-radius: 2px; }
+  .input-bar {
+    display: flex; padding: 10px; gap: 6px; border-top: 1px solid var(--dark-red); background: #070103;
+  }
+  input {
+    flex: 1; padding: 11px; background: #000; border: 1px solid var(--red);
+    color: #fff; border-radius: 6px; outline: none; font-size: 14px;
+  }
+  .mic-btn {
+    padding: 0 13px; background: #1a0509; border: 1px solid var(--red); color: var(--red);
+    border-radius: 6px; font-size: 16px; cursor: pointer;
+  }
+  .mic-btn.listening { background: var(--red); color: #fff; animation: speakPulse 0.5s infinite alternate; }
+  .send-btn {
+    padding: 0 16px; background: var(--red); color: #fff; border: none;
+    border-radius: 6px; cursor: pointer; font-weight: bold; letter-spacing: 0.5px;
+  }
 </style>
 </head>
 <body>
 <header>
-  <span class="title">ULTRON OS v5.0</span>
+  <div class="brand">
+    <div class="core" id="coreOrb"></div>
+    <span class="title">ULTRON v6.0</span>
+  </div>
   <div class="controls">
- <select id="modelSelect">
-   <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
-   <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
-   <option value="openai/gpt-oss-120b">GPT-OSS 120B</option>
-   <option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
-   <option value="qwen/qwen3-32b">Qwen 3 32B</option>
- </select>
-    <button class="clear-btn" onclick="clearChat()">Clear</button>
+    <select id="modelSelect">
+      <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
+      <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+      <option value="openai/gpt-oss-120b">GPT-OSS 120B</option>
+      <option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
+      <option value="qwen/qwen3-32b">Qwen 3 32B</option>
+    </select>
+    <button class="icon-btn" id="voiceToggle" onclick="toggleVoice()">🔊</button>
+    <button class="icon-btn" onclick="clearChat()">🗑️</button>
   </div>
 </header>
+
 <div id="chat"></div>
+
 <div class="input-bar">
+  <button class="mic-btn" id="micBtn" onclick="startListening()">🎙️</button>
   <input type="text" id="userInput" placeholder="ULTRON-কে নির্দেশ দিন..." onkeydown="if(event.key==='Enter') send()">
-  <button class="send-btn" onclick="send()">পাঠান</button>
+  <button class="send-btn" onclick="send()">SEND</button>
 </div>
 
 <script>
 const chat = document.getElementById("chat");
 const modelSelect = document.getElementById("modelSelect");
+const coreOrb = document.getElementById("coreOrb");
+let voiceEnabled = true;
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const btn = document.getElementById("voiceToggle");
+  btn.textContent = voiceEnabled ? "🔊" : "🔇";
+  btn.classList.toggle("off", !voiceEnabled);
+  if (!voiceEnabled) window.speechSynthesis.cancel();
+}
+
+function speak(text) {
+  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const cleanText = text.replace(/[*#`]/g, "");
+  const utter = new SpeechSynthesisUtterance(cleanText);
+  utter.lang = /[\u0980-\u09FF]/.test(cleanText) ? "bn-BD" : "en-US";
+  utter.pitch = 0.75;
+  utter.rate = 1.02;
+  utter.onstart = () => coreOrb.classList.add("speaking");
+  utter.onend = () => coreOrb.classList.remove("speaking");
+  window.speechSynthesis.speak(utter);
+}
+
+function startListening() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) return alert("তোমার ব্রাউজারে ভয়েস ইনপুট সাপোর্ট করছে না।");
+  const rec = new SpeechRec();
+  rec.lang = "bn-BD";
+  const micBtn = document.getElementById("micBtn");
+  micBtn.classList.add("listening");
+  rec.onresult = (e) => {
+    document.getElementById("userInput").value = e.results[0][0].transcript;
+    send();
+  };
+  rec.onend = () => micBtn.classList.remove("listening");
+  rec.onerror = () => micBtn.classList.remove("listening");
+  rec.start();
+}
 
 async function loadHistory() {
   try {
@@ -52,7 +150,7 @@ async function loadHistory() {
     chat.innerHTML = "";
     data.forEach(m => {
       const cls = m.role === "user" ? "user" : "ai";
-      const prefix = m.role === "user" ? "সামির: " : "ULTRON: ";
+      const prefix = m.role === "user" ? "SAMIR: " : "ULTRON: ";
       chat.innerHTML += `<div class="msg ${cls}">${prefix}${m.content}</div>`;
     });
     chat.scrollTop = chat.scrollHeight;
@@ -60,7 +158,7 @@ async function loadHistory() {
 }
 
 async function clearChat() {
-  if (!confirm("সব চ্যাট হিস্ট্রি মুছে ফেলতে চাও?")) return;
+  if (!confirm("সব চ্যাট মেমোরি মুছে ফেলতে চাও?")) return;
   await fetch("/clear", { method: "POST" });
   chat.innerHTML = "";
 }
@@ -70,7 +168,7 @@ async function send() {
   const text = input.value.trim();
   if (!text) return;
 
-  chat.innerHTML += `<div class="msg user">সামির: ${text}</div>`;
+  chat.innerHTML += `<div class="msg user">SAMIR: ${text}</div>`;
   input.value = "";
   chat.scrollTop = chat.scrollHeight;
 
@@ -83,8 +181,9 @@ async function send() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Server Error");
     chat.innerHTML += `<div class="msg ai">ULTRON: ${data.reply}</div>`;
+    speak(data.reply);
   } catch (e) {
-    chat.innerHTML += `<div class="msg ai">ত্রুটি: ${e.message}</div>`;
+    chat.innerHTML += `<div class="msg ai">ERROR: ${e.message}</div>`;
   }
   chat.scrollTop = chat.scrollHeight;
 }
