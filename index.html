@@ -2,165 +2,578 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ULTRON OS v6.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#050102">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ULTRON OS v7.5</title>
 <style>
-  :root { --bg: #040102; --red: #ff1e38; --dark-red: #3a070e; --text: #f5e6e8; }
-  * { box-sizing: border-box; }
-  body {
-    background: radial-gradient(circle at center, #140306 0%, #040102 100%);
-    color: var(--text);
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    overflow: hidden;
+  :root {
+    --bg: #040102;
+    --red: #ff1e38;
+    --red-bright: #ff5c70;
+    --red-glow: rgba(255, 30, 56, 0.65);
+    --panel: rgba(14, 5, 8, 0.84);
+    --user-bg: rgba(20, 22, 28, 0.86);
+    --border: rgba(255, 30, 56, 0.5);
+    --text: #f3e8ea;
   }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100dvh; width: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+
+  /* Cybernetic HUD + Canvas + SVG Core */
+  .hud-stage {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 20, 45, 0.22) 0%, rgba(12, 2, 4, 0.94) 60%, #030001 100%),
+      repeating-linear-gradient(0deg, rgba(255,30,56,0.03) 0px, rgba(255,30,56,0.03) 1px, transparent 1px, transparent 26px),
+      repeating-linear-gradient(90deg, rgba(255,30,56,0.03) 0px, rgba(255,30,56,0.03) 1px, transparent 1px, transparent 26px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #fxCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+  }
+  .svg-core-wrap {
+    position: relative; width: 310px; height: 310px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.25s ease, filter 0.25s ease;
+    filter: drop-shadow(0 0 14px rgba(255, 30, 56, 0.55));
+  }
+  .svg-core-wrap.active {
+    transform: scale(1.07);
+    filter: drop-shadow(0 0 28px rgba(255, 45, 70, 0.95));
+  }
+  .spin-cw { transform-origin: 150px 150px; animation: spinCW 22s linear infinite; }
+  .spin-ccw { transform-origin: 150px 150px; animation: spinCCW 13s linear infinite; }
+  .spin-fast { transform-origin: 150px 150px; animation: spinCW 7s linear infinite; }
+  .pulse-core { transform-origin: 150px 150px; animation: coreBreath 2.2s ease-in-out infinite; }
+  .svg-core-wrap.active .pulse-core { animation: coreSurge 0.35s ease-in-out infinite alternate; }
+
+  @keyframes spinCW { 100% { transform: rotate(360deg); } }
+  @keyframes spinCCW { 100% { transform: rotate(-360deg); } }
+  @keyframes coreBreath { 0%, 100% { transform: scale(0.95); opacity: 0.85; } 50% { transform: scale(1.05); opacity: 1; } }
+  @keyframes coreSurge { from { transform: scale(0.96); } to { transform: scale(1.18); } }
+
+  /* HUD Frame Side Telemetry */
+  .hud-frame {
+    position: fixed; inset: 58px 8px 68px 8px; pointer-events: none; z-index: 1;
+    border-left: 1px solid rgba(255,30,56,0.28);
+    border-right: 1px solid rgba(255,30,56,0.28);
+  }
+  .hud-frame::before, .hud-frame::after {
+    content: ""; position: absolute; left: -1px; right: -1px; height: 14px;
+    border-left: 2px solid var(--red); border-right: 2px solid var(--red);
+  }
+  .hud-frame::before { top: 0; border-top: 1px solid rgba(255,30,56,0.4); }
+  .hud-frame::after { bottom: 0; border-bottom: 1px solid rgba(255,30,56,0.4); }
+
+  /* Top HUD Header */
   header {
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--red);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(10, 2, 4, 0.9);
-    box-shadow: 0 0 15px rgba(255, 30, 56, 0.25);
+    position: relative; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 14px;
+    background: linear-gradient(180deg, rgba(20,4,7,0.96) 0%, rgba(10,2,4,0.88) 100%);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 18px rgba(0,0,0,0.85);
   }
-  .brand { display: flex; align-items: center; gap: 8px; }
-  .core {
-    width: 14px; height: 14px; border-radius: 50%;
-    background: var(--red);
-    box-shadow: 0 0 10px var(--red), 0 0 20px var(--red);
-    animation: pulse 2s infinite;
+  .core-btn {
+    display: flex; align-items: center; gap: 6px;
+    background: transparent; border: none; color: #ff475e;
+    font-weight: 800; font-size: 14px; letter-spacing: 1.6px;
+    cursor: pointer; padding: 4px 6px;
+    text-shadow: 0 0 10px var(--red-glow);
   }
-  .core.speaking { animation: speakPulse 0.4s infinite alternate; background: #ff6b7d; }
-  @keyframes pulse { 0%, 100% { opacity: 0.7; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.1); } }
-  @keyframes speakPulse { from { transform: scale(0.9); box-shadow: 0 0 8px var(--red); } to { transform: scale(1.35); box-shadow: 0 0 25px #ff4d63; } }
-  .title { font-weight: 800; letter-spacing: 1.5px; color: var(--red); font-size: 14px; }
-  .controls { display: flex; gap: 6px; align-items: center; }
-  select, .icon-btn {
-    background: #140407; color: #fff; border: 1px solid var(--red);
-    padding: 6px 8px; border-radius: 5px; font-size: 11px; outline: none; cursor: pointer;
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .ver-tag {
+    text-align: right; font-size: 10px; color: #a89598; line-height: 1.2; letter-spacing: 1px;
   }
-  .icon-btn.off { border-color: #444; color: #777; }
+  .gear-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: rgba(25, 8, 12, 0.92); border: 1px solid var(--border);
+    color: #e8d8da; font-size: 18px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 0 12px rgba(255,30,56,0.25);
+  }
+
+  /* Chat Stream */
   #chat {
-    flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
-    background-image: linear-gradient(rgba(255, 30, 56, 0.03) 1px, transparent 1px),
-                      linear-gradient(90deg, rgba(255, 30, 56, 0.03) 1px, transparent 1px);
-    background-size: 24px 24px;
+    position: relative; z-index: 5; flex: 1;
+    padding: 14px 16px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 14px;
   }
+  .msg-wrap { display: flex; flex-direction: column; max-width: 86%; }
+  .msg-wrap.user { align-self: flex-end; }
+  .msg-wrap.ai { align-self: flex-start; }
+  .hud-tag {
+    font-size: 9px; letter-spacing: 1.6px; color: var(--red);
+    margin-bottom: 3px; font-weight: bold; opacity: 0.9;
+  }
+  .msg-wrap.user .hud-tag { text-align: right; color: #8c96a6; }
   .msg {
-    padding: 10px 14px; border-radius: 8px; max-width: 84%;
-    word-wrap: break-word; line-height: 1.5; white-space: pre-wrap; font-size: 14px;
+    padding: 11px 14px; font-size: 14px; line-height: 1.5;
+    white-space: pre-wrap; word-wrap: break-word;
+    backdrop-filter: blur(4px);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   }
-  .user { align-self: flex-end; background: rgba(42, 8, 12, 0.9); border: 1px solid var(--red); border-bottom-right-radius: 2px; }
-  .ai { align-self: flex-start; background: rgba(18, 4, 7, 0.95); border: 1px solid #4a0e17; border-left: 3px solid var(--red); border-bottom-left-radius: 2px; }
-  .input-bar {
-    display: flex; padding: 10px; gap: 6px; border-top: 1px solid var(--dark-red); background: #070103;
+  .msg.ai {
+    background: var(--panel);
+    border: 1px solid var(--red);
+    box-shadow: inset 0 0 14px rgba(255, 30, 56, 0.25);
+    color: #fff;
   }
-  input {
-    flex: 1; padding: 11px; background: #000; border: 1px solid var(--red);
-    color: #fff; border-radius: 6px; outline: none; font-size: 14px;
+  .msg.ai strong { color: #ff4d63; }
+  .msg.user {
+    background: var(--user-bg);
+    border: 1px solid rgba(160, 175, 195, 0.45);
+    color: #eef2f7;
   }
-  .mic-btn {
-    padding: 0 13px; background: #1a0509; border: 1px solid var(--red); color: var(--red);
-    border-radius: 6px; font-size: 16px; cursor: pointer;
+
+  /* Bottom Cyber Command Bar */
+  .bottom-dock {
+    position: relative; z-index: 10;
+    padding: 10px 12px;
+    background: linear-gradient(0deg, rgba(6,1,2,0.98) 0%, rgba(15,4,6,0.92) 100%);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
   }
-  .mic-btn.listening { background: var(--red); color: #fff; animation: speakPulse 0.5s infinite alternate; }
-  .send-btn {
-    padding: 0 16px; background: var(--red); color: #fff; border: none;
-    border-radius: 6px; cursor: pointer; font-weight: bold; letter-spacing: 0.5px;
+  .plus-btn {
+    width: 42px; height: 42px; border-radius: 8px; flex-shrink: 0;
+    background: rgba(25, 10, 14, 0.95); border: 1px solid var(--border);
+    color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
   }
+  .cmd-box {
+    flex: 1; display: flex; align-items: center;
+    background: rgba(12, 12, 15, 0.92);
+    border: 1px solid rgba(255, 30, 56, 0.55);
+    border-radius: 8px; padding: 0 10px; height: 42px;
+  }
+  .cmd-box input {
+    flex: 1; min-width: 0; background: transparent; border: none;
+    color: #fff; font-size: 14px; outline: none;
+  }
+  .send-mini {
+    background: transparent; border: none; color: var(--red);
+    font-weight: bold; font-size: 16px; cursor: pointer; padding: 4px 6px;
+  }
+  .mic-orb {
+    width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle, #ff2a44 0%, #990014 100%);
+    border: 2px solid #ff8596;
+    box-shadow: 0 0 16px var(--red), 0 0 30px rgba(255,30,56,0.55);
+    color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.2s;
+  }
+  .mic-orb.listening {
+    animation: coreSurge 0.4s infinite alternate;
+    box-shadow: 0 0 28px #fff, 0 0 45px var(--red);
+  }
+
+  /* Slide-out Drawers (History & Settings) */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    z-index: 20; display: none;
+  }
+  .overlay.show { display: block; }
+  .drawer {
+    position: fixed; top: 0; bottom: 0; width: 275px;
+    background: #0b0305; border-right: 1px solid var(--red);
+    z-index: 30; transform: translateX(-100%); transition: transform 0.25s ease;
+    display: flex; flex-direction: column; padding: 16px;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-right {
+    left: auto; right: 0; border-right: none; border-left: 1px solid var(--red);
+    transform: translateX(100%);
+  }
+  .drawer-right.open { transform: translateX(0); }
+  .drawer h3 {
+    margin: 0 0 14px 0; color: var(--red); font-size: 14px;
+    letter-spacing: 1.5px; border-bottom: 1px solid #300a10; padding-bottom: 10px;
+  }
+  .new-chat-btn {
+    width: 100%; padding: 10px; background: rgba(255,30,56,0.16);
+    border: 1px solid var(--red); color: #fff; border-radius: 6px;
+    font-weight: bold; cursor: pointer; margin-bottom: 12px;
+  }
+  .session-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .session-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 10px; background: #140508; border: 1px solid #2e0910;
+    border-radius: 6px; font-size: 13px; cursor: pointer;
+  }
+  .session-item.active { border-color: var(--red); background: #24070c; }
+  .del-sess { color: #888; background: none; border: none; font-size: 14px; cursor: pointer; }
+  .setting-group { margin-bottom: 16px; }
+  .setting-group label { display: block; font-size: 11px; color: #aaa; margin-bottom: 6px; letter-spacing: 1px; }
+  .setting-group select, .toggle-row {
+    width: 100%; padding: 10px; background: #150508; border: 1px solid var(--red);
+    color: #fff; border-radius: 6px; font-size: 13px;
+  }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <div class="core" id="coreOrb"></div>
-    <span class="title">ULTRON v6.0</span>
+
+<div class="hud-stage">
+  <canvas id="fxCanvas"></canvas>
+  <div class="svg-core-wrap" id="reactor">
+    <svg viewBox="0 0 300 300" width="100%" height="100%">
+      <defs>
+        <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="28%" stop-color="#ff5c70"/>
+          <stop offset="65%" stop-color="#ff1e38"/>
+          <stop offset="100%" stop-color="#4a0009" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Outer Precision Calibration Ring -->
+      <g class="spin-cw">
+        <circle cx="150" cy="150" r="136" fill="none" stroke="#ff1e38" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="3 6"/>
+        <circle cx="150" cy="150" r="126" fill="none" stroke="#ff1e38" stroke-width="3" stroke-dasharray="45 18 8 18"/>
+        <path d="M150 8 L154 18 L146 18 Z M150 292 L154 282 L146 282 Z M8 150 L18 146 L18 154 Z M292 150 L282 146 L282 154 Z" fill="#ff4d63"/>
+      </g>
+
+      <!-- Counter-Rotating Segmented Armor Ring -->
+      <g class="spin-ccw">
+        <circle cx="150" cy="150" r="106" fill="none" stroke="#ff1e38" stroke-width="5" stroke-dasharray="28 14 4 14" stroke-opacity="0.85"/>
+        <circle cx="150" cy="150" r="95" fill="none" stroke="#ff6b7d" stroke-width="1.2" stroke-dasharray="2 8"/>
+      </g>
+
+      <!-- Inner Fast Tactical Ring -->
+      <g class="spin-fast">
+        <circle cx="150" cy="150" r="76" fill="none" stroke="#ff1e38" stroke-width="2.5" stroke-dasharray="18 12"/>
+        <circle cx="150" cy="150" r="64" fill="none" stroke="#ff1e38" stroke-width="4" stroke-dasharray="6 10" stroke-opacity="0.9"/>
+      </g>
+
+      <!-- Static HUD Crosshairs & Chevrons -->
+      <line x1="20" y1="150" x2="72" y2="150" stroke="#ff1e38" stroke-width="1.5" stroke-opacity="0.6"/>
+      <line x1="228" y1="150" x2="280" y2="150" stroke="#ff1e38" stroke-width="1.5" stroke-opacity="0.6"/>
+      <polyline points="262,142 272,150 262,158" fill="none" stroke="#ff5c70" stroke-width="2"/>
+      <polyline points="270,142 280,150 270,158" fill="none" stroke="#ff1e38" stroke-width="2"/>
+
+      <!-- Pulsing Energy Nucleus -->
+      <g class="pulse-core">
+        <circle cx="150" cy="150" r="48" fill="url(#coreGrad)"/>
+        <circle cx="150" cy="150" r="34" fill="none" stroke="#ff8596" stroke-width="1.5"/>
+        <circle cx="150" cy="150" r="14" fill="#fff"/>
+      </g>
+    </svg>
   </div>
-  <div class="controls">
-    <select id="modelSelect">
-      <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
-      <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
-      <option value="openai/gpt-oss-120b">GPT-OSS 120B</option>
-      <option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
-      <option value="qwen/qwen3-32b">Qwen 3 32B</option>
-    </select>
-    <button class="icon-btn" id="voiceToggle" onclick="toggleVoice()">🔊</button>
-    <button class="icon-btn" onclick="clearChat()">🗑️</button>
+</div>
+<div class="hud-frame"></div>
+
+<header>
+  <button class="core-btn" onclick="openDrawer('left')">« CORE ONLINE</button>
+  <div class="header-right">
+    <div class="ver-tag">ULTRON OS<br>v7.5</div>
+    <button class="gear-btn" onclick="openDrawer('right')">⚙️</button>
   </div>
 </header>
 
 <div id="chat"></div>
 
-<div class="input-bar">
-  <button class="mic-btn" id="micBtn" onclick="startListening()">🎙️</button>
-  <input type="text" id="userInput" placeholder="ULTRON-কে নির্দেশ দিন..." onkeydown="if(event.key==='Enter') send()">
-  <button class="send-btn" onclick="send()">SEND</button>
+<div class="bottom-dock">
+  <button class="plus-btn" onclick="createNewSession()" title="New Session">+</button>
+  <div class="cmd-box">
+    <input type="text" id="userInput" placeholder="Enter command..." onkeydown="if(event.key==='Enter') send()">
+    <button class="send-mini" onclick="send()">➤</button>
+  </div>
+  <button class="mic-orb" id="micBtn" onclick="startListening()">🎙️</button>
+</div>
+
+<!-- Overlay & History Drawer -->
+<div class="overlay" id="overlay" onclick="closeDrawers()"></div>
+
+<div class="drawer" id="leftDrawer">
+  <h3>MEMORY ARCHIVES</h3>
+  <button class="new-chat-btn" onclick="createNewSession()">+ NEW COMMAND SESSION</button>
+  <div class="session-list" id="sessionList"></div>
+</div>
+
+<!-- Settings Drawer -->
+<div class="drawer drawer-right" id="rightDrawer">
+  <h3>SYSTEM CONFIG</h3>
+  <div class="setting-group">
+    <label>NEURAL CORE MODEL</label>
+    <select id="modelSelect" onchange="localStorage.setItem('ultron_model', this.value)">
+      <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
+      <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+      <option value="openai/gpt-oss-120b">GPT-OSS 120B (Groq)</option>
+      <option value="llama-3.3-70b-versatile">Llama 3.3 70B (Groq)</option>
+      <option value="qwen/qwen3-32b">Qwen 3 32B (Groq)</option>
+    </select>
+  </div>
+  <div class="setting-group">
+    <label>VOICE SYNTHESIS</label>
+    <div class="toggle-row" onclick="toggleVoice()">
+      <span>ULTRON Audio Output</span>
+      <strong id="voiceState" style="color:var(--red)">ON</strong>
+    </div>
+  </div>
+  <div class="setting-group">
+    <label>WAKE WORD ("ULTRON")</label>
+    <div class="toggle-row" onclick="toggleWake()">
+      <span>Hands-Free Listening</span>
+      <strong id="wakeState" style="color:#777">OFF</strong>
+    </div>
+  </div>
 </div>
 
 <script>
+/* Real-time Waveform & Crimson Lightning Engine */
+const canvas = document.getElementById("fxCanvas");
+const ctx = canvas.getContext("2d");
+let coreActive = false;
+let phase = 0;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function drawLightning(x1, y1, x2, y2, displace) {
+  if (displace < 4) {
+    ctx.lineTo(x2, y2);
+    return;
+  }
+  const midX = (x1 + x2) / 2 + (Math.random() - 0.5) * displace;
+  const midY = (y1 + y2) / 2 + (Math.random() - 0.5) * displace;
+  drawLightning(x1, y1, midX, midY, displace / 2);
+  drawLightning(midX, midY, x2, y2, displace / 2);
+}
+
+function animateHUD() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+
+  // Subtle Crimson Lightning Arcs
+  if (Math.random() < (coreActive ? 0.38 : 0.14)) {
+    const angle = Math.random() * Math.PI * 2;
+    const dist = coreActive ? 220 : 165;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(angle) * 45, cy + Math.sin(angle) * 45);
+    drawLightning(
+      cx + Math.cos(angle) * 45,
+      cy + Math.sin(angle) * 45,
+      cx + Math.cos(angle) * dist,
+      cy + Math.sin(angle) * dist,
+      45
+    );
+    ctx.strokeStyle = coreActive ? "rgba(255, 90, 110, 0.55)" : "rgba(255, 30, 56, 0.28)";
+    ctx.lineWidth = 1.2;
+    ctx.shadowColor = "#ff1e38";
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Horizontal ECG / Voice Frequency Waveform
+  ctx.save();
+  ctx.beginPath();
+  const amp = coreActive ? 34 : 7;
+  for (let x = 0; x <= canvas.width; x += 4) {
+    const distFromCenter = Math.abs(x - cx);
+    const envelope = Math.max(0, 1 - distFromCenter / (canvas.width * 0.46));
+    const wave =
+      Math.sin(x * 0.045 + phase) * 0.5 +
+      Math.sin(x * 0.11 - phase * 1.7) * 0.35 +
+      Math.cos(x * 0.23 + phase * 2.3) * 0.15;
+    const y = cy + wave * amp * envelope * (coreActive ? (0.6 + Math.random() * 0.6) : 1);
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = coreActive ? "#ff6b7d" : "rgba(255, 30, 56, 0.65)";
+  ctx.lineWidth = coreActive ? 2.2 : 1.4;
+  ctx.shadowColor = "#ff1e38";
+  ctx.shadowBlur = coreActive ? 16 : 8;
+  ctx.stroke();
+  ctx.restore();
+
+  phase += coreActive ? 0.24 : 0.07;
+  requestAnimationFrame(animateHUD);
+}
+animateHUD();
+
+/* App Logic */
 const chat = document.getElementById("chat");
+const reactor = document.getElementById("reactor");
 const modelSelect = document.getElementById("modelSelect");
-const coreOrb = document.getElementById("coreOrb");
-let voiceEnabled = true;
+let currentSessionId = localStorage.getItem("ultron_sid") || ("sess_" + Date.now());
+let voiceEnabled = localStorage.getItem("ultron_voice") !== "false";
+let wakeMode = false;
+let wakeRec = null;
+
+function setCoreState(state) {
+  coreActive = state;
+  reactor.classList.toggle("active", state);
+}
+
+if (localStorage.getItem("ultron_model")) {
+  modelSelect.value = localStorage.getItem("ultron_model");
+}
+document.getElementById("voiceState").textContent = voiceEnabled ? "ON" : "OFF";
+
+function openDrawer(side) {
+  document.getElementById("overlay").classList.add("show");
+  if (side === "left") {
+    loadSessions();
+    document.getElementById("leftDrawer").classList.add("open");
+  } else {
+    document.getElementById("rightDrawer").classList.add("open");
+  }
+}
+function closeDrawers() {
+  document.getElementById("overlay").classList.remove("show");
+  document.getElementById("leftDrawer").classList.remove("open");
+  document.getElementById("rightDrawer").classList.remove("open");
+}
 
 function toggleVoice() {
   voiceEnabled = !voiceEnabled;
-  const btn = document.getElementById("voiceToggle");
-  btn.textContent = voiceEnabled ? "🔊" : "🔇";
-  btn.classList.toggle("off", !voiceEnabled);
+  localStorage.setItem("ultron_voice", voiceEnabled);
+  const el = document.getElementById("voiceState");
+  el.textContent = voiceEnabled ? "ON" : "OFF";
+  el.style.color = voiceEnabled ? "var(--red)" : "#777";
   if (!voiceEnabled) window.speechSynthesis.cancel();
 }
 
 function speak(text) {
   if (!voiceEnabled || !("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
-  const cleanText = text.replace(/[*#`]/g, "");
-  const utter = new SpeechSynthesisUtterance(cleanText);
-  utter.lang = /[\u0980-\u09FF]/.test(cleanText) ? "bn-BD" : "en-US";
-  utter.pitch = 0.75;
+  const clean = text.replace(/[*#`]/g, "");
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.lang = /[\u0980-\u09FF]/.test(clean) ? "bn-BD" : "en-US";
+  utter.pitch = 0.72;
   utter.rate = 1.02;
-  utter.onstart = () => coreOrb.classList.add("speaking");
-  utter.onend = () => coreOrb.classList.remove("speaking");
+  utter.onstart = () => setCoreState(true);
+  utter.onend = () => {
+    setCoreState(false);
+    if (wakeMode) startWakeLoop();
+  };
   window.speechSynthesis.speak(utter);
+}
+
+function toggleWake() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) return alert("এই ব্রাউজারে ভয়েস রিকগনিশন সাপোর্ট নেই।");
+  wakeMode = !wakeMode;
+  const el = document.getElementById("wakeState");
+  el.textContent = wakeMode ? "ON" : "OFF";
+  el.style.color = wakeMode ? "var(--red)" : "#777";
+  if (wakeMode) startWakeLoop();
+  else if (wakeRec) wakeRec.stop();
+}
+
+function startWakeLoop() {
+  if (!wakeMode) return;
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  wakeRec = new SpeechRec();
+  wakeRec.lang = "bn-BD";
+  wakeRec.onresult = (e) => {
+    const heard = e.results[0][0].transcript.trim();
+    if (/ultron|আল্ট্রন|আলট্রন/i.test(heard)) {
+      const cmd = heard.replace(/ultron|আল্ট্রন|আলট্রন/gi, "").trim();
+      if (cmd) {
+        document.getElementById("userInput").value = cmd;
+        send();
+      } else {
+        speak("আমি আপনার আদেশের জন্য প্রস্তুত, সামির। বলুন।");
+      }
+    }
+  };
+  wakeRec.onend = () => {
+    if (wakeMode && !window.speechSynthesis.speaking) setTimeout(startWakeLoop, 300);
+  };
+  try { wakeRec.start(); } catch (e) {}
 }
 
 function startListening() {
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRec) return alert("তোমার ব্রাউজারে ভয়েস ইনপুট সাপোর্ট করছে না।");
+  if (!SpeechRec) return alert("ভয়েস ইনপুট সাপোর্ট করছে না।");
   const rec = new SpeechRec();
   rec.lang = "bn-BD";
-  const micBtn = document.getElementById("micBtn");
-  micBtn.classList.add("listening");
+  const btn = document.getElementById("micBtn");
+  btn.classList.add("listening");
+  setCoreState(true);
   rec.onresult = (e) => {
     document.getElementById("userInput").value = e.results[0][0].transcript;
     send();
   };
-  rec.onend = () => micBtn.classList.remove("listening");
-  rec.onerror = () => micBtn.classList.remove("listening");
+  rec.onend = () => { btn.classList.remove("listening"); setCoreState(false); };
+  rec.onerror = () => { btn.classList.remove("listening"); setCoreState(false); };
   rec.start();
+}
+
+function renderMsg(role, text) {
+  const wrap = document.createElement("div");
+  wrap.className = "msg-wrap " + (role === "user" ? "user" : "ai");
+  const tag = role === "user" ? "USER // SAMIR" : "AI // CORE";
+  const prefix = role === "user" ? "User: " : "<strong>ULTRON:</strong> ";
+  wrap.innerHTML = `<div class="hud-tag">${tag}</div><div class="msg ${role === "user" ? "user" : "ai"}">${prefix}${text}</div>`;
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function loadSessions() {
+  try {
+    const res = await fetch("/sessions");
+    const list = await res.json();
+    const box = document.getElementById("sessionList");
+    box.innerHTML = "";
+    list.forEach(s => {
+      const div = document.createElement("div");
+      div.className = "session-item" + (s.id === currentSessionId ? " active" : "");
+      div.innerHTML = `<span onclick="switchSession('${s.id}')" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.title}</span>
+                       <button class="del-sess" onclick="delSession('${s.id}')">✕</button>`;
+      box.appendChild(div);
+    });
+  } catch (e) {}
+}
+
+async function switchSession(sid) {
+  currentSessionId = sid;
+  localStorage.setItem("ultron_sid", sid);
+  closeDrawers();
+  await loadHistory();
+}
+
+function createNewSession() {
+  currentSessionId = "sess_" + Date.now();
+  localStorage.setItem("ultron_sid", currentSessionId);
+  chat.innerHTML = "";
+  renderMsg("ai", "আমি আপনার আদেশের জন্য প্রস্তুত। বলুন।");
+  closeDrawers();
+}
+
+async function delSession(sid) {
+  await fetch("/sessions/" + sid, { method: "DELETE" });
+  if (sid === currentSessionId) createNewSession();
+  else loadSessions();
 }
 
 async function loadHistory() {
   try {
-    const res = await fetch("/history");
+    const res = await fetch("/history/" + currentSessionId);
     const data = await res.json();
     chat.innerHTML = "";
-    data.forEach(m => {
-      const cls = m.role === "user" ? "user" : "ai";
-      const prefix = m.role === "user" ? "SAMIR: " : "ULTRON: ";
-      chat.innerHTML += `<div class="msg ${cls}">${prefix}${m.content}</div>`;
-    });
-    chat.scrollTop = chat.scrollHeight;
-  } catch (e) {}
-}
-
-async function clearChat() {
-  if (!confirm("সব চ্যাট মেমোরি মুছে ফেলতে চাও?")) return;
-  await fetch("/clear", { method: "POST" });
-  chat.innerHTML = "";
+    if (data.length === 0) {
+      renderMsg("ai", "আমি আপনার আদেশের জন্য প্রস্তুত। বলুন।");
+    } else {
+      data.forEach(m => renderMsg(m.role, m.content));
+    }
+  } catch (e) {
+    renderMsg("ai", "আমি আপনার আদেশের জন্য প্রস্তুত। বলুন।");
+  }
 }
 
 async function send() {
@@ -168,24 +581,25 @@ async function send() {
   const text = input.value.trim();
   if (!text) return;
 
-  chat.innerHTML += `<div class="msg user">SAMIR: ${text}</div>`;
+  renderMsg("user", text);
   input.value = "";
-  chat.scrollTop = chat.scrollHeight;
+  setCoreState(true);
 
   try {
     const res = await fetch("/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text, model: modelSelect.value })
+      body: JSON.stringify({ session_id: currentSessionId, message: text, model: modelSelect.value })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Server Error");
-    chat.innerHTML += `<div class="msg ai">ULTRON: ${data.reply}</div>`;
+    renderMsg("ai", data.reply);
     speak(data.reply);
   } catch (e) {
-    chat.innerHTML += `<div class="msg ai">ERROR: ${e.message}</div>`;
+    renderMsg("ai", "SYSTEM ERROR: " + e.message);
+  } finally {
+    if (!window.speechSynthesis.speaking) setCoreState(false);
   }
-  chat.scrollTop = chat.scrollHeight;
 }
 
 loadHistory();
