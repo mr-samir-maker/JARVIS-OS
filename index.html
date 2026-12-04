@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#070709">
 <meta name="mobile-web-app-capable" content="yes">
-<title>ULTRON OS v8.1</title>
+<title>JARVIS-OS</title>
 <style>
   :root {
     --bg: #08080b;
@@ -101,17 +101,16 @@
     color: #fff; font-size: 19px; cursor: pointer;
   }
 
-  /* FULLSCREEN ULTRON LIVE CORE OVERLAY */
+  /* FULLSCREEN JARVIS-OS LIVE CORE OVERLAY */
   #liveOverlay {
     position: fixed; inset: 0; z-index: 50;
-    background: radial-gradient(circle at 50% 48%, #260308 0%, #090103 55%, #020001 100%);
+    background: radial-gradient(circle at 50% 45%, #240308 0%, #090103 55%, #020001 100%);
     display: none; flex-direction: column; justify-content: space-between;
     align-items: center; padding: 20px 16px 28px 16px;
   }
   #liveOverlay.show { display: flex; animation: fadeIn 0.25s ease; }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-  #fxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .live-top {
     position: relative; z-index: 5; width: 100%;
     display: flex; justify-content: space-between; align-items: center;
@@ -128,26 +127,29 @@
     color: #fff; font-size: 18px; cursor: pointer;
   }
 
-  .reactor-stage {
-    position: relative; z-index: 4; width: 320px; height: 320px;
+  /* 3D Spherical Reactor Stage */
+  .core-stage {
+    position: relative; width: 340px; height: 340px;
     display: flex; align-items: center; justify-content: center;
-    filter: drop-shadow(0 0 25px rgba(255, 25, 50, 0.85));
-    transition: transform 0.2s ease;
   }
-  .reactor-stage.surge {
-    transform: scale(1.08);
-    filter: drop-shadow(0 0 42px rgba(255, 50, 75, 1));
+  #coreCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 2;
   }
-  .spin-cw { transform-origin: 150px 150px; animation: spinCW 18s linear infinite; }
-  .spin-ccw { transform-origin: 150px 150px; animation: spinCCW 11s linear infinite; }
+  .reactor-svg {
+    position: relative; z-index: 1; width: 310px; height: 310px;
+    filter: drop-shadow(0 0 24px rgba(255, 25, 50, 0.8));
+    transition: transform 0.25s ease, filter 0.25s ease;
+  }
+  .core-stage.surge .reactor-svg {
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 42px rgba(255, 60, 85, 1));
+  }
+  .spin-cw { transform-origin: 150px 150px; animation: spinCW 20s linear infinite; }
+  .spin-ccw { transform-origin: 150px 150px; animation: spinCCW 12s linear infinite; }
   .spin-fast { transform-origin: 150px 150px; animation: spinCW 6s linear infinite; }
-  .core-pulse { transform-origin: 150px 150px; animation: pulseHeart 1.8s ease-in-out infinite; }
-  .reactor-stage.surge .core-pulse { animation: pulseSurge 0.3s ease-in-out infinite alternate; }
-
   @keyframes spinCW { 100% { transform: rotate(360deg); } }
   @keyframes spinCCW { 100% { transform: rotate(-360deg); } }
-  @keyframes pulseHeart { 0%, 100% { transform: scale(0.95); } 50% { transform: scale(1.06); } }
-  @keyframes pulseSurge { from { transform: scale(0.96); } to { transform: scale(1.2); } }
 
   .live-subtitle {
     position: relative; z-index: 5; width: 92%; max-width: 420px;
@@ -172,9 +174,10 @@
     color: #fff; font-size: 26px; cursor: pointer;
   }
   .live-mic-big.listening {
-    animation: pulseSurge 0.4s infinite alternate;
+    animation: micPulse 0.45s infinite alternate;
     box-shadow: 0 0 35px #fff, 0 0 65px #ff1e38;
   }
+  @keyframes micPulse { from { transform: scale(0.96); } to { transform: scale(1.12); } }
 
   /* Side Drawers */
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 20; display: none; }
@@ -203,7 +206,7 @@
 <body>
 
 <header>
-  <button class="menu-btn" onclick="openDrawer('left')"><span class="dot-live"></span> ULTRON OS</button>
+  <button class="menu-btn" onclick="openDrawer('left')"><span class="dot-live"></span> JARVIS-OS</button>
   <div class="wake-pill" id="wakePill">👂 শুনছি...</div>
   <button class="gear-btn" onclick="openDrawer('right')">⚙️</button>
 </header>
@@ -213,54 +216,43 @@
 <div class="bottom-dock">
   <button class="plus-btn" onclick="createNewSession()" title="New Chat">+</button>
   <div class="cmd-box">
-    <input type="text" id="userInput" placeholder="ULTRON-কে লিখুন..." onkeydown="if(event.key==='Enter') send(false)">
+    <input type="text" id="userInput" placeholder="JARVIS-কে লিখুন..." onkeydown="if(event.key==='Enter') send(false)">
     <button class="send-mini" onclick="send(false)">➤</button>
   </div>
-  <button class="live-orb-btn" onclick="openLiveMode()" title="ULTRON Live">🎙️</button>
+  <button class="live-orb-btn" onclick="openLiveMode()" title="JARVIS-OS Live">🎙️</button>
 </div>
 
-<!-- FULLSCREEN ULTRON LIVE CORE OVERLAY -->
+<!-- FULLSCREEN JARVIS-OS LIVE CORE OVERLAY -->
 <div id="liveOverlay">
-  <canvas id="fxCanvas"></canvas>
-
   <div class="live-top">
-    <div class="live-badge">● ULTRON LIVE CORE</div>
+    <div class="live-badge">● JARVIS-OS LIVE CORE</div>
     <button class="live-close" onclick="closeLiveMode()">✕</button>
   </div>
 
-  <div class="reactor-stage" id="reactor">
-    <svg viewBox="0 0 300 300" width="100%" height="100%">
+  <div class="core-stage" id="coreStage">
+    <canvas id="coreCanvas" width="340" height="340"></canvas>
+    <svg class="reactor-svg" viewBox="0 0 300 300">
       <defs>
-        <radialGradient id="plasmaCore" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="22%" stop-color="#ff8596"/>
-          <stop offset="52%" stop-color="#ff1e38"/>
-          <stop offset="85%" stop-color="#66000d" stop-opacity="0.7"/>
-          <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="metalRing" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id="armorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#ff6b7d"/>
           <stop offset="50%" stop-color="#ff1e38"/>
-          <stop offset="100%" stop-color="#59000b"/>
+          <stop offset="100%" stop-color="#4d0009"/>
         </linearGradient>
       </defs>
+      <!-- Outer Segmented Armor -->
       <g class="spin-cw">
-        <circle cx="150" cy="150" r="138" fill="none" stroke="#ff1e38" stroke-width="1.5" stroke-opacity="0.6" stroke-dasharray="2 5"/>
-        <circle cx="150" cy="150" r="126" fill="none" stroke="url(#metalRing)" stroke-width="6" stroke-dasharray="52 16 10 16"/>
-        <path d="M150 6 L156 20 L144 20 Z M150 294 L156 280 L144 280 Z M6 150 L20 144 L20 156 Z M294 150 L280 144 L280 156 Z" fill="#ff5c70"/>
+        <circle cx="150" cy="150" r="142" fill="none" stroke="#ff1e38" stroke-width="1" stroke-opacity="0.5" stroke-dasharray="2 6"/>
+        <circle cx="150" cy="150" r="130" fill="none" stroke="url(#armorGrad)" stroke-width="6" stroke-dasharray="55 18 10 18"/>
+        <path d="M150 4 L156 18 L144 18 Z M150 296 L156 282 L144 282 Z M4 150 L18 144 L18 156 Z M296 150 L282 144 L282 156 Z" fill="#ff5c70"/>
       </g>
+      <!-- Middle Counter-Rotating Ring -->
       <g class="spin-ccw">
-        <circle cx="150" cy="150" r="104" fill="none" stroke="#ff1e38" stroke-width="7" stroke-dasharray="32 14 6 14"/>
-        <circle cx="150" cy="150" r="91" fill="none" stroke="#ff8596" stroke-width="1.5" stroke-dasharray="3 7"/>
+        <circle cx="150" cy="150" r="108" fill="none" stroke="#ff1e38" stroke-width="6" stroke-dasharray="30 14 5 14"/>
+        <circle cx="150" cy="150" r="95" fill="none" stroke="#ff8596" stroke-width="1.2" stroke-dasharray="2 7"/>
       </g>
+      <!-- Inner Fast Containment Ring -->
       <g class="spin-fast">
-        <circle cx="150" cy="150" r="74" fill="none" stroke="#ff2a44" stroke-width="3.5" stroke-dasharray="20 10"/>
-        <circle cx="150" cy="150" r="61" fill="none" stroke="#ff1e38" stroke-width="5" stroke-dasharray="8 8"/>
-      </g>
-      <g class="core-pulse">
-        <circle cx="150" cy="150" r="56" fill="url(#plasmaCore)"/>
-        <circle cx="150" cy="150" r="35" fill="none" stroke="#ff9aa6" stroke-width="2"/>
-        <circle cx="150" cy="150" r="16" fill="#ffffff"/>
+        <circle cx="150" cy="150" r="78" fill="none" stroke="#ff2a44" stroke-width="3" stroke-dasharray="18 10"/>
       </g>
     </svg>
   </div>
@@ -285,10 +277,10 @@
 </div>
 
 <div class="drawer drawer-right" id="rightDrawer">
-  <h3>ULTRON SETTINGS</h3>
+  <h3>JARVIS-OS SETTINGS</h3>
   <div class="setting-group">
     <label>AI MODEL</label>
-    <select id="modelSelect" onchange="localStorage.setItem('ultron_model', this.value)">
+    <select id="modelSelect" onchange="localStorage.setItem('jarvis_model', this.value)">
       <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
       <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
       <option value="openai/gpt-oss-120b">GPT-OSS 120B (Groq)</option>
@@ -299,12 +291,12 @@
   <div class="setting-group">
     <label>VOICE OUTPUT</label>
     <div class="toggle-row" onclick="toggleVoice()">
-      <span>ULTRON Voice</span>
+      <span>JARVIS Voice</span>
       <strong id="voiceState" style="color:var(--red)">ON</strong>
     </div>
   </div>
   <div class="setting-group">
-    <label>HANDS-FREE WAKE ("ULTRON")</label>
+    <label>HANDS-FREE WAKE ("JARVIS")</label>
     <div class="toggle-row" onclick="toggleWake()">
       <span>Auto-Open Live on Call</span>
       <strong id="wakeState" style="color:#777">OFF</strong>
@@ -313,84 +305,104 @@
 </div>
 
 <script>
-const canvas = document.getElementById("fxCanvas");
-const ctx = canvas.getContext("2d");
+/* 3D Spherical Radial Sound-Core Engine (Voice radiates from inside the orb) */
+const coreCanvas = document.getElementById("coreCanvas");
+const cctx = coreCanvas.getContext("2d");
 const liveOverlay = document.getElementById("liveOverlay");
-const reactor = document.getElementById("reactor");
+const coreStage = document.getElementById("coreStage");
 const wakePill = document.getElementById("wakePill");
 let isLiveOpen = false;
 let coreSurge = false;
-let phase = 0;
+let rotAngle = 0;
+let shockwaves = [];
 
-function resizeCanvas() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
-window.addEventListener("resize", resizeCanvas);
-resizeCanvas();
-
-function drawBolt(x1, y1, x2, y2, displace) {
-  if (displace < 4) { ctx.lineTo(x2, y2); return; }
-  const midX = (x1 + x2) / 2 + (Math.random() - 0.5) * displace;
-  const midY = (y1 + y2) / 2 + (Math.random() - 0.5) * displace;
-  drawBolt(x1, y1, midX, midY, displace / 2);
-  drawBolt(midX, midY, x2, y2, displace / 2);
-}
-
-function animateLiveFX() {
+function renderCoreFX() {
   if (isLiveOpen) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const cx = canvas.width / 2;
-    const cy = canvas.height * 0.45;
-    const boltCount = coreSurge ? 4 : 2;
-    for (let i = 0; i < boltCount; i++) {
-      if (Math.random() < (coreSurge ? 0.65 : 0.3)) {
-        const angle = Math.random() * Math.PI * 2;
-        const dist = coreSurge ? 260 : 190;
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(angle) * 40, cy + Math.sin(angle) * 40);
-        drawBolt(cx + Math.cos(angle) * 40, cy + Math.sin(angle) * 40, cx + Math.cos(angle) * dist, cy + Math.sin(angle) * dist, 55);
-        ctx.strokeStyle = coreSurge ? "#ff7588" : "rgba(255, 30, 56, 0.55)";
-        ctx.lineWidth = coreSurge ? 2 : 1.3;
-        ctx.shadowColor = "#ff1e38";
-        ctx.shadowBlur = 16;
-        ctx.stroke();
-        ctx.restore();
+    const w = coreCanvas.width;
+    const h = coreCanvas.height;
+    const cx = w / 2;
+    const cy = h / 2;
+    cctx.clearRect(0, 0, w, h);
+
+    // 1. Expanding Energy Shockwaves from Center when speaking
+    if (coreSurge && Math.random() < 0.16) {
+      shockwaves.push({ r: 22, alpha: 0.9 });
+    }
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.r += 2.6;
+      sw.alpha -= 0.022;
+      if (sw.alpha <= 0 || sw.r > 130) {
+        shockwaves.splice(i, 1);
+        continue;
       }
+      cctx.beginPath();
+      cctx.arc(cx, cy, sw.r, 0, Math.PI * 2);
+      cctx.strokeStyle = `rgba(255, 110, 130, ${sw.alpha})`;
+      cctx.lineWidth = 2;
+      cctx.stroke();
     }
-    ctx.save();
-    ctx.beginPath();
-    const amp = coreSurge ? 46 : 10;
-    for (let x = 0; x <= canvas.width; x += 3) {
-      const env = Math.max(0, 1 - Math.abs(x - cx) / (canvas.width * 0.48));
-      const wave = Math.sin(x * 0.05 + phase) * 0.5 + Math.sin(x * 0.13 - phase * 1.9) * 0.35 + Math.cos(x * 0.25 + phase * 2.5) * 0.15;
-      const y = cy + wave * amp * env * (coreSurge ? (0.65 + Math.random() * 0.65) : 1);
-      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+
+    // 2. Rotating 360-degree Circular Equalizer Rays inside the Core
+    const bars = 48;
+    const baseR = 34;
+    cctx.save();
+    cctx.translate(cx, cy);
+    cctx.rotate(rotAngle);
+    for (let i = 0; i < bars; i++) {
+      const angle = (i / bars) * Math.PI * 2;
+      const waveVal = Math.sin(i * 0.6 + rotAngle * 6) * 0.5 + 0.5;
+      const barLen = coreSurge
+        ? (8 + waveVal * 26 + Math.random() * 14)
+        : (4 + waveVal * 7);
+
+      const x1 = Math.cos(angle) * baseR;
+      const y1 = Math.sin(angle) * baseR;
+      const x2 = Math.cos(angle) * (baseR + barLen);
+      const y2 = Math.sin(angle) * (baseR + barLen);
+
+      cctx.beginPath();
+      cctx.moveTo(x1, y1);
+      cctx.lineTo(x2, y2);
+      cctx.strokeStyle = coreSurge ? "#ff8596" : "rgba(255, 30, 56, 0.75)";
+      cctx.lineWidth = 2.4;
+      cctx.lineCap = "round";
+      cctx.shadowColor = "#ff1e38";
+      cctx.shadowBlur = coreSurge ? 14 : 6;
+      cctx.stroke();
     }
-    ctx.strokeStyle = coreSurge ? "#ff8596" : "#ff1e38";
-    ctx.lineWidth = coreSurge ? 2.8 : 1.8;
-    ctx.shadowColor = "#ff1e38";
-    ctx.shadowBlur = coreSurge ? 22 : 12;
-    ctx.stroke();
-    ctx.restore();
-    phase += coreSurge ? 0.28 : 0.08;
+    cctx.restore();
+
+    // 3. Pulsing 3D Plasma Nucleus in Center
+    const pulseR = coreSurge ? (28 + Math.sin(rotAngle * 18) * 5) : (23 + Math.sin(rotAngle * 5) * 2);
+    const grad = cctx.createRadialGradient(cx, cy, 2, cx, cy, pulseR + 18);
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(0.35, "#ff7588");
+    grad.addColorStop(0.7, "#ff1e38");
+    grad.addColorStop(1, "rgba(255, 30, 56, 0)");
+
+    cctx.beginPath();
+    cctx.arc(cx, cy, pulseR + 18, 0, Math.PI * 2);
+    cctx.fillStyle = grad;
+    cctx.fill();
+
+    rotAngle += coreSurge ? 0.035 : 0.01;
   }
-  requestAnimationFrame(animateLiveFX);
+  requestAnimationFrame(renderCoreFX);
 }
-animateLiveFX();
-/* Speech & Recognition Management */
+renderCoreFX();
+/* Speech & Session Management */
 const chat = document.getElementById("chat");
 const modelSelect = document.getElementById("modelSelect");
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-let currentSessionId = localStorage.getItem("ultron_sid") || ("sess_" + Date.now());
-let voiceEnabled = localStorage.getItem("ultron_voice") !== "false";
+let currentSessionId = localStorage.getItem("jarvis_sid") || ("sess_" + Date.now());
+let voiceEnabled = localStorage.getItem("jarvis_voice") !== "false";
 let wakeMode = false;
 let activeRec = null;
 
-const WAKE_REGEX = /(ultron|altron|oltron|আল্ট্রন|আলট্রন|আলটন|অল্ট্রন|অলট্রন|অলটন|ওল্ট্রন|ওলটন|আলট্রোন|আল্ট্রোন)/i;
+const WAKE_REGEX = /(jarvis|jarves|jarbis|জারভিস|জারবিস|জারভেস|জার্ভিস|জার্বিস|জার্ভেস|জার্ভিজ|জারভিজ)/i;
 
-if (localStorage.getItem("ultron_model")) modelSelect.value = localStorage.getItem("ultron_model");
+if (localStorage.getItem("jarvis_model")) modelSelect.value = localStorage.getItem("jarvis_model");
 document.getElementById("voiceState").textContent = voiceEnabled ? "ON" : "OFF";
 
 function stopAllRec() {
@@ -409,7 +421,7 @@ function unlockAudio() {
 
 function setSurge(val) {
   coreSurge = val;
-  reactor.classList.toggle("surge", val);
+  coreStage.classList.toggle("surge", val);
 }
 
 function openLiveMode(autoListen = true) {
@@ -445,7 +457,7 @@ function closeDrawers() {
 
 function toggleVoice() {
   voiceEnabled = !voiceEnabled;
-  localStorage.setItem("ultron_voice", voiceEnabled);
+  localStorage.setItem("jarvis_voice", voiceEnabled);
   const el = document.getElementById("voiceState");
   el.textContent = voiceEnabled ? "ON" : "OFF";
   el.style.color = voiceEnabled ? "var(--red)" : "#777";
@@ -461,11 +473,11 @@ function speak(text, inLive = false) {
   const clean = text.replace(/[*#`]/g, "");
   const utter = new SpeechSynthesisUtterance(clean);
   utter.lang = /[\u0980-\u09FF]/.test(clean) ? "bn-BD" : "en-US";
-  utter.pitch = 0.75;
-  utter.rate = 1.02;
+  utter.pitch = 0.78;
+  utter.rate = 1.03;
   utter.onstart = () => {
     setSurge(true);
-    if (inLive) document.getElementById("liveStatus").textContent = "ULTRON SPEAKING...";
+    if (inLive) document.getElementById("liveStatus").textContent = "JARVIS SPEAKING...";
   };
   utter.onend = () => {
     setSurge(false);
@@ -508,7 +520,7 @@ function startWakeLoop() {
   rec.interimResults = true;
   rec.continuous = false;
 
-  rec.onstart = () => { wakePill.textContent = "👂 Ultron ডাকুন..."; };
+  rec.onstart = () => { wakePill.textContent = "👂 Jarvis ডাকুন..."; };
   rec.onresult = (e) => {
     let transcript = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -516,17 +528,14 @@ function startWakeLoop() {
     }
     wakePill.textContent = "👂 " + transcript;
     if (WAKE_REGEX.test(transcript)) {
-      const isFinal = e.results[e.results.length - 1].isFinal;
       const cmd = transcript.replace(WAKE_REGEX, "").trim();
-      if (cmd.length > 2 && isFinal) {
-        stopAllRec();
-        openLiveMode(false);
+      stopAllRec();
+      openLiveMode(false);
+      if (cmd.length > 3) {
         document.getElementById("liveText").textContent = "আপনি: " + cmd;
         document.getElementById("userInput").value = cmd;
         send(true);
-      } else if (isFinal) {
-        stopAllRec();
-        openLiveMode(false);
+      } else {
         const greet = "আমি শুনছি সামির, বলুন।";
         document.getElementById("liveText").textContent = greet;
         speak(greet, true);
@@ -606,8 +615,8 @@ function listenInLive() {
 function renderMsg(role, text) {
   const wrap = document.createElement("div");
   wrap.className = "msg-wrap " + (role === "user" ? "user" : "ai");
-  const tag = role === "user" ? "SAMIR" : "ULTRON";
-  const prefix = role === "user" ? "" : "<strong>ULTRON:</strong> ";
+  const tag = role === "user" ? "SAMIR" : "JARVIS";
+  const prefix = role === "user" ? "" : "<strong>JARVIS:</strong> ";
   wrap.innerHTML = `<div class="hud-tag">${tag}</div><div class="msg ${role === "user" ? "user" : "ai"}">${prefix}${text}</div>`;
   chat.appendChild(wrap);
   chat.scrollTop = chat.scrollHeight;
@@ -631,16 +640,16 @@ async function loadSessions() {
 
 async function switchSession(sid) {
   currentSessionId = sid;
-  localStorage.setItem("ultron_sid", sid);
+  localStorage.setItem("jarvis_sid", sid);
   closeDrawers();
   await loadHistory();
 }
 
 function createNewSession() {
   currentSessionId = "sess_" + Date.now();
-  localStorage.setItem("ultron_sid", currentSessionId);
+  localStorage.setItem("jarvis_sid", currentSessionId);
   chat.innerHTML = "";
-  renderMsg("ai", "আমি আপনার আদেশের জন্য প্রস্তুত। বলুন।");
+  renderMsg("ai", "আমি আপনার আদেশের জন্য প্রস্তুত, সামির। বলুন।");
   closeDrawers();
 }
 
@@ -655,10 +664,10 @@ async function loadHistory() {
     const res = await fetch("/history/" + currentSessionId);
     const data = await res.json();
     chat.innerHTML = "";
-    if (data.length === 0) renderMsg("ai", "আমি আপনার আদেশের জন্য প্রস্তুত। বলুন।");
+    if (data.length === 0) renderMsg("ai", "আমি আপনার আদেশের জন্য প্রস্তুত, সামির। বলুন।");
     else data.forEach(m => renderMsg(m.role, m.content));
   } catch (e) {
-    renderMsg("ai", "আমি আপনার আদেশের জন্য প্রস্তুত। বলুন।");
+    renderMsg("ai", "আমি আপনার আদেশের জন্য প্রস্তুত, সামির। বলুন।");
   }
 }
 
