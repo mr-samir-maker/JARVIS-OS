@@ -7,31 +7,49 @@
 <style>
   :root { --bg: #050203; --red: #ff1e38; --text: #f5e6e8; }
   body { background: #050203; color: var(--text); font-family: sans-serif; height: 100vh; display: flex; flex-direction: column; margin: 0; }
-  header { padding: 15px; text-align: center; border-bottom: 1px solid var(--red); font-weight: bold; letter-spacing: 1px; }
+  header { padding: 12px 15px; border-bottom: 1px solid var(--red); display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #0a0305; }
+  .title { font-weight: bold; letter-spacing: 1px; color: var(--red); font-size: 15px; }
+  .controls { display: flex; gap: 6px; align-items: center; }
+  select { background: #140508; color: #fff; border: 1px solid var(--red); padding: 6px 8px; border-radius: 5px; font-size: 12px; outline: none; }
+  .clear-btn { background: transparent; border: 1px solid #55141d; color: #aaa; padding: 6px 8px; border-radius: 5px; font-size: 11px; cursor: pointer; }
   #chat { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-  .msg { padding: 10px 14px; border-radius: 6px; max-width: 80%; word-wrap: break-word; line-height: 1.4; }
+  .msg { padding: 10px 14px; border-radius: 6px; max-width: 82%; word-wrap: break-word; line-height: 1.45; white-space: pre-wrap; }
   .user { align-self: flex-end; background: #2a080c; border: 1px solid var(--red); }
   .ai { align-self: flex-start; background: #120407; border: 1px solid #3d0c14; }
-  .input-bar { display: flex; padding: 12px; gap: 8px; border-top: 1px solid #22060a; }
+  .input-bar { display: flex; padding: 12px; gap: 8px; border-top: 1px solid #22060a; background: #080204; }
   input { flex: 1; padding: 12px; background: #000; border: 1px solid var(--red); color: #fff; border-radius: 5px; outline: none; }
-  button { padding: 12px 20px; background: var(--red); color: #fff; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+  button.send-btn { padding: 12px 18px; background: var(--red); color: #fff; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
 </style>
 </head>
 <body>
-<header>ULTRON OS v4.0 - SERVER CORE</header>
+<header>
+  <span class="title">ULTRON OS v5.0</span>
+  <div class="controls">
+    <select id="modelSelect">
+      <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+      <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+      <option value="deepseek-r1-distill-llama-70b">DeepSeek R1 70B</option>
+      <option value="llama-3.1-8b-instant">Llama 3.1 8B</option>
+      <option value="openai/gpt-oss-120b">GPT-OSS 120B</option>
+    </select>
+    <button class="clear-btn" onclick="clearChat()">Clear</button>
+  </div>
+</header>
 <div id="chat"></div>
 <div class="input-bar">
   <input type="text" id="userInput" placeholder="ULTRON-কে নির্দেশ দিন..." onkeydown="if(event.key==='Enter') send()">
-  <button onclick="send()">পাঠান</button>
+  <button class="send-btn" onclick="send()">পাঠান</button>
 </div>
 
 <script>
 const chat = document.getElementById("chat");
+const modelSelect = document.getElementById("modelSelect");
 
 async function loadHistory() {
   try {
     const res = await fetch("/history");
     const data = await res.json();
+    chat.innerHTML = "";
     data.forEach(m => {
       const cls = m.role === "user" ? "user" : "ai";
       const prefix = m.role === "user" ? "সামির: " : "ULTRON: ";
@@ -39,6 +57,12 @@ async function loadHistory() {
     });
     chat.scrollTop = chat.scrollHeight;
   } catch (e) {}
+}
+
+async function clearChat() {
+  if (!confirm("সব চ্যাট হিস্ট্রি মুছে ফেলতে চাও?")) return;
+  await fetch("/clear", { method: "POST" });
+  chat.innerHTML = "";
 }
 
 async function send() {
@@ -54,7 +78,7 @@ async function send() {
     const res = await fetch("/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text })
+      body: JSON.stringify({ message: text, model: modelSelect.value })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Server Error");
