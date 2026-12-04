@@ -10,7 +10,7 @@ app = FastAPI()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 
-conn = sqlite3.connect("ultron_v7.db", check_same_thread=False)
+conn = sqlite3.connect("jarvis_os.db", check_same_thread=False)
 conn.execute("""
 CREATE TABLE IF NOT EXISTS sessions (
     id TEXT PRIMARY KEY,
@@ -70,7 +70,7 @@ async def chat(req: ChatReq):
     rows = conn.execute("SELECT role, content FROM messages WHERE session_id = ? ORDER BY id DESC LIMIT 12", (req.session_id,)).fetchall()
     recent = list(reversed(rows))
 
-     sys_prompt = "তুমি JARVIS, সামিরের একটি শক্তিশালী, বুদ্ধিমান ও বিশ্বস্ত সাইবারনেটিক AI সিস্টেম। সামিরকে সংক্ষেপে, স্পষ্ট ও আত্মবিশ্বাসের সাথে বাংলায় বা ইংরেজিতে উত্তর দাও।"
+    sys_prompt = "তুমি JARVIS-OS, সামিরের একটি অত্যন্ত বুদ্ধিমান, দ্রুত ও বিশ্বস্ত ব্যক্তিগত সাইবারনেটিক AI সিস্টেম। সামিরকে সংক্ষেপে, স্পষ্ট ও আত্মবিশ্বাসের সাথে বাংলায় বা ইংরেজিতে উত্তর দাও।"
 
     async with httpx.AsyncClient() as client:
         if req.model.startswith("gemini"):
@@ -112,3 +112,4 @@ async def chat(req: ChatReq):
     conn.execute("INSERT INTO messages (session_id, role, content) VALUES (?, ?, ?)", (req.session_id, "assistant", reply))
     conn.commit()
     return {"reply": reply}
+    
