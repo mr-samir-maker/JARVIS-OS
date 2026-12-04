@@ -70,7 +70,7 @@ async def chat(req: ChatReq):
     rows = conn.execute("SELECT role, content FROM messages WHERE session_id = ? ORDER BY id DESC LIMIT 12", (req.session_id,)).fetchall()
     recent = list(reversed(rows))
 
-    sys_prompt = "তুমি ULTRON, একটি শক্তিশালী, বুদ্ধিমান ও গম্ভীর সাইবারনেটিক AI সিস্টেম। সামিরকে সংক্ষেপে, স্পষ্ট ও আত্মবিশ্বাসের সাথে বাংলায় বা ইংরেজিতে উত্তর দাও।"
+     sys_prompt = "তুমি JARVIS, সামিরের একটি শক্তিশালী, বুদ্ধিমান ও বিশ্বস্ত সাইবারনেটিক AI সিস্টেম। সামিরকে সংক্ষেপে, স্পষ্ট ও আত্মবিশ্বাসের সাথে বাংলায় বা ইংরেজিতে উত্তর দাও।"
 
     async with httpx.AsyncClient() as client:
         if req.model.startswith("gemini"):
