@@ -3,20 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#050102">
+<meta name="theme-color" content="#070709">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ULTRON OS v7.5</title>
+<title>ULTRON OS v8.1</title>
 <style>
   :root {
-    --bg: #040102;
+    --bg: #08080b;
+    --surface: #121217;
     --red: #ff1e38;
-    --red-bright: #ff5c70;
-    --red-glow: rgba(255, 30, 56, 0.65);
-    --panel: rgba(14, 5, 8, 0.84);
-    --user-bg: rgba(20, 22, 28, 0.86);
-    --border: rgba(255, 30, 56, 0.5);
-    --text: #f3e8ea;
+    --border: rgba(255, 30, 56, 0.35);
+    --text: #ececf1;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -26,281 +22,272 @@
     overflow: hidden; display: flex; flex-direction: column;
   }
 
-  /* Cybernetic HUD + Canvas + SVG Core */
-  .hud-stage {
-    position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background:
-      radial-gradient(circle at 50% 50%, rgba(255, 20, 45, 0.22) 0%, rgba(12, 2, 4, 0.94) 60%, #030001 100%),
-      repeating-linear-gradient(0deg, rgba(255,30,56,0.03) 0px, rgba(255,30,56,0.03) 1px, transparent 1px, transparent 26px),
-      repeating-linear-gradient(90deg, rgba(255,30,56,0.03) 0px, rgba(255,30,56,0.03) 1px, transparent 1px, transparent 26px);
-    display: flex; align-items: center; justify-content: center;
-  }
-  #fxCanvas {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-  }
-  .svg-core-wrap {
-    position: relative; width: 310px; height: 310px;
-    display: flex; align-items: center; justify-content: center;
-    transition: transform 0.25s ease, filter 0.25s ease;
-    filter: drop-shadow(0 0 14px rgba(255, 30, 56, 0.55));
-  }
-  .svg-core-wrap.active {
-    transform: scale(1.07);
-    filter: drop-shadow(0 0 28px rgba(255, 45, 70, 0.95));
-  }
-  .spin-cw { transform-origin: 150px 150px; animation: spinCW 22s linear infinite; }
-  .spin-ccw { transform-origin: 150px 150px; animation: spinCCW 13s linear infinite; }
-  .spin-fast { transform-origin: 150px 150px; animation: spinCW 7s linear infinite; }
-  .pulse-core { transform-origin: 150px 150px; animation: coreBreath 2.2s ease-in-out infinite; }
-  .svg-core-wrap.active .pulse-core { animation: coreSurge 0.35s ease-in-out infinite alternate; }
-
-  @keyframes spinCW { 100% { transform: rotate(360deg); } }
-  @keyframes spinCCW { 100% { transform: rotate(-360deg); } }
-  @keyframes coreBreath { 0%, 100% { transform: scale(0.95); opacity: 0.85; } 50% { transform: scale(1.05); opacity: 1; } }
-  @keyframes coreSurge { from { transform: scale(0.96); } to { transform: scale(1.18); } }
-
-  /* HUD Frame Side Telemetry */
-  .hud-frame {
-    position: fixed; inset: 58px 8px 68px 8px; pointer-events: none; z-index: 1;
-    border-left: 1px solid rgba(255,30,56,0.28);
-    border-right: 1px solid rgba(255,30,56,0.28);
-  }
-  .hud-frame::before, .hud-frame::after {
-    content: ""; position: absolute; left: -1px; right: -1px; height: 14px;
-    border-left: 2px solid var(--red); border-right: 2px solid var(--red);
-  }
-  .hud-frame::before { top: 0; border-top: 1px solid rgba(255,30,56,0.4); }
-  .hud-frame::after { bottom: 0; border-bottom: 1px solid rgba(255,30,56,0.4); }
-
-  /* Top HUD Header */
   header {
-    position: relative; z-index: 10;
     display: flex; justify-content: space-between; align-items: center;
-    padding: 11px 14px;
-    background: linear-gradient(180deg, rgba(20,4,7,0.96) 0%, rgba(10,2,4,0.88) 100%);
-    border-bottom: 1px solid var(--border);
-    box-shadow: 0 2px 18px rgba(0,0,0,0.85);
+    padding: 12px 16px; background: #0c0c10;
+    border-bottom: 1px solid #1e1e26; z-index: 10;
   }
-  .core-btn {
-    display: flex; align-items: center; gap: 6px;
-    background: transparent; border: none; color: #ff475e;
-    font-weight: 800; font-size: 14px; letter-spacing: 1.6px;
-    cursor: pointer; padding: 4px 6px;
-    text-shadow: 0 0 10px var(--red-glow);
+  .menu-btn {
+    background: transparent; border: none; color: #e2e2e8;
+    font-size: 15px; font-weight: 700; letter-spacing: 1px;
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
   }
-  .header-right { display: flex; align-items: center; gap: 10px; }
-  .ver-tag {
-    text-align: right; font-size: 10px; color: #a89598; line-height: 1.2; letter-spacing: 1px;
+  .dot-live {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--red); box-shadow: 0 0 8px var(--red);
+  }
+  .wake-pill {
+    font-size: 11px; padding: 4px 10px; border-radius: 14px;
+    background: rgba(255, 30, 56, 0.14); border: 1px solid var(--red);
+    color: #ff6b7d; display: none; max-width: 170px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .gear-btn {
     width: 36px; height: 36px; border-radius: 8px;
-    background: rgba(25, 8, 12, 0.92); border: 1px solid var(--border);
-    color: #e8d8da; font-size: 18px; display: flex; align-items: center; justify-content: center;
-    cursor: pointer; box-shadow: 0 0 12px rgba(255,30,56,0.25);
+    background: #15151c; border: 1px solid #262630;
+    color: #d8d8e0; font-size: 17px; cursor: pointer;
   }
 
-  /* Chat Stream */
   #chat {
-    position: relative; z-index: 5; flex: 1;
-    padding: 14px 16px; overflow-y: auto;
+    flex: 1; padding: 16px; overflow-y: auto;
     display: flex; flex-direction: column; gap: 14px;
+    background: radial-gradient(circle at 50% 0%, #14080b 0%, #08080b 55%);
   }
-  .msg-wrap { display: flex; flex-direction: column; max-width: 86%; }
+  .msg-wrap { display: flex; flex-direction: column; max-width: 85%; }
   .msg-wrap.user { align-self: flex-end; }
   .msg-wrap.ai { align-self: flex-start; }
   .hud-tag {
-    font-size: 9px; letter-spacing: 1.6px; color: var(--red);
-    margin-bottom: 3px; font-weight: bold; opacity: 0.9;
+    font-size: 10px; letter-spacing: 1.2px; color: #7a7a88;
+    margin-bottom: 4px; font-weight: 600;
   }
-  .msg-wrap.user .hud-tag { text-align: right; color: #8c96a6; }
+  .msg-wrap.ai .hud-tag { color: var(--red); }
+  .msg-wrap.user .hud-tag { text-align: right; }
   .msg {
-    padding: 11px 14px; font-size: 14px; line-height: 1.5;
-    white-space: pre-wrap; word-wrap: break-word;
-    backdrop-filter: blur(4px);
-    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    padding: 11px 15px; font-size: 14.5px; line-height: 1.5;
+    white-space: pre-wrap; word-wrap: break-word; border-radius: 14px;
   }
-  .msg.ai {
-    background: var(--panel);
-    border: 1px solid var(--red);
-    box-shadow: inset 0 0 14px rgba(255, 30, 56, 0.25);
-    color: #fff;
-  }
-  .msg.ai strong { color: #ff4d63; }
-  .msg.user {
-    background: var(--user-bg);
-    border: 1px solid rgba(160, 175, 195, 0.45);
-    color: #eef2f7;
-  }
+  .msg.user { background: #1d1e26; color: #fff; border-bottom-right-radius: 3px; }
+  .msg.ai { background: #130b0e; border: 1px solid rgba(255,30,56,0.3); color: #f4eef0; border-bottom-left-radius: 3px; }
+  .msg.ai strong { color: #ff475e; }
 
-  /* Bottom Cyber Command Bar */
   .bottom-dock {
-    position: relative; z-index: 10;
-    padding: 10px 12px;
-    background: linear-gradient(0deg, rgba(6,1,2,0.98) 0%, rgba(15,4,6,0.92) 100%);
-    border-top: 1px solid var(--border);
-    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; background: #0c0c10;
+    border-top: 1px solid #1e1e26;
+    display: flex; align-items: center; gap: 8px; z-index: 10;
   }
   .plus-btn {
-    width: 42px; height: 42px; border-radius: 8px; flex-shrink: 0;
-    background: rgba(25, 10, 14, 0.95); border: 1px solid var(--border);
-    color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
+    width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+    background: #17171f; border: 1px solid #2a2a36;
+    color: #fff; font-size: 22px; cursor: pointer;
   }
   .cmd-box {
     flex: 1; display: flex; align-items: center;
-    background: rgba(12, 12, 15, 0.92);
-    border: 1px solid rgba(255, 30, 56, 0.55);
-    border-radius: 8px; padding: 0 10px; height: 42px;
+    background: #15151c; border: 1px solid #282834;
+    border-radius: 22px; padding: 0 14px; height: 44px;
   }
   .cmd-box input {
     flex: 1; min-width: 0; background: transparent; border: none;
-    color: #fff; font-size: 14px; outline: none;
+    color: #fff; font-size: 14.5px; outline: none;
   }
   .send-mini {
     background: transparent; border: none; color: var(--red);
-    font-weight: bold; font-size: 16px; cursor: pointer; padding: 4px 6px;
+    font-weight: bold; font-size: 17px; cursor: pointer; padding-left: 8px;
   }
-  .mic-orb {
+  .live-orb-btn {
     width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
     background: radial-gradient(circle, #ff2a44 0%, #990014 100%);
-    border: 2px solid #ff8596;
-    box-shadow: 0 0 16px var(--red), 0 0 30px rgba(255,30,56,0.55);
-    color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center;
-    cursor: pointer; transition: transform 0.2s;
-  }
-  .mic-orb.listening {
-    animation: coreSurge 0.4s infinite alternate;
-    box-shadow: 0 0 28px #fff, 0 0 45px var(--red);
+    border: 1.5px solid #ff7588;
+    box-shadow: 0 0 14px rgba(255,30,56,0.5);
+    color: #fff; font-size: 19px; cursor: pointer;
   }
 
-  /* Slide-out Drawers (History & Settings) */
-  .overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-    z-index: 20; display: none;
+  /* FULLSCREEN ULTRON LIVE CORE OVERLAY */
+  #liveOverlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: radial-gradient(circle at 50% 48%, #260308 0%, #090103 55%, #020001 100%);
+    display: none; flex-direction: column; justify-content: space-between;
+    align-items: center; padding: 20px 16px 28px 16px;
   }
+  #liveOverlay.show { display: flex; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  #fxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .live-top {
+    position: relative; z-index: 5; width: 100%;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .live-badge {
+    padding: 5px 12px; border-radius: 20px;
+    background: rgba(255, 30, 56, 0.16); border: 1px solid var(--red);
+    color: #ff5c70; font-size: 11px; font-weight: 800; letter-spacing: 2px;
+    box-shadow: 0 0 15px rgba(255,30,56,0.4);
+  }
+  .live-close {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; font-size: 18px; cursor: pointer;
+  }
+
+  .reactor-stage {
+    position: relative; z-index: 4; width: 320px; height: 320px;
+    display: flex; align-items: center; justify-content: center;
+    filter: drop-shadow(0 0 25px rgba(255, 25, 50, 0.85));
+    transition: transform 0.2s ease;
+  }
+  .reactor-stage.surge {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 42px rgba(255, 50, 75, 1));
+  }
+  .spin-cw { transform-origin: 150px 150px; animation: spinCW 18s linear infinite; }
+  .spin-ccw { transform-origin: 150px 150px; animation: spinCCW 11s linear infinite; }
+  .spin-fast { transform-origin: 150px 150px; animation: spinCW 6s linear infinite; }
+  .core-pulse { transform-origin: 150px 150px; animation: pulseHeart 1.8s ease-in-out infinite; }
+  .reactor-stage.surge .core-pulse { animation: pulseSurge 0.3s ease-in-out infinite alternate; }
+
+  @keyframes spinCW { 100% { transform: rotate(360deg); } }
+  @keyframes spinCCW { 100% { transform: rotate(-360deg); } }
+  @keyframes pulseHeart { 0%, 100% { transform: scale(0.95); } 50% { transform: scale(1.06); } }
+  @keyframes pulseSurge { from { transform: scale(0.96); } to { transform: scale(1.2); } }
+
+  .live-subtitle {
+    position: relative; z-index: 5; width: 92%; max-width: 420px;
+    text-align: center; min-height: 75px;
+    background: rgba(14, 4, 6, 0.82); border: 1px solid rgba(255,30,56,0.45);
+    border-radius: 12px; padding: 12px 16px; backdrop-filter: blur(6px);
+  }
+  .live-status-txt {
+    font-size: 11px; letter-spacing: 2px; color: var(--red);
+    font-weight: bold; margin-bottom: 6px; text-transform: uppercase;
+  }
+  .live-speech-txt {
+    font-size: 14.5px; color: #fff; line-height: 1.45;
+    max-height: 95px; overflow-y: auto;
+  }
+  .live-controls { position: relative; z-index: 5; display: flex; gap: 18px; align-items: center; }
+  .live-mic-big {
+    width: 68px; height: 68px; border-radius: 50%;
+    background: radial-gradient(circle, #ff3b52 0%, #8a0012 100%);
+    border: 2px solid #ff9aa6;
+    box-shadow: 0 0 25px #ff1e38, 0 0 50px rgba(255,30,56,0.7);
+    color: #fff; font-size: 26px; cursor: pointer;
+  }
+  .live-mic-big.listening {
+    animation: pulseSurge 0.4s infinite alternate;
+    box-shadow: 0 0 35px #fff, 0 0 65px #ff1e38;
+  }
+
+  /* Side Drawers */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 20; display: none; }
   .overlay.show { display: block; }
   .drawer {
     position: fixed; top: 0; bottom: 0; width: 275px;
-    background: #0b0305; border-right: 1px solid var(--red);
+    background: #0d0d12; border-right: 1px solid #24242e;
     z-index: 30; transform: translateX(-100%); transition: transform 0.25s ease;
     display: flex; flex-direction: column; padding: 16px;
   }
   .drawer.open { transform: translateX(0); }
-  .drawer-right {
-    left: auto; right: 0; border-right: none; border-left: 1px solid var(--red);
-    transform: translateX(100%);
-  }
+  .drawer-right { left: auto; right: 0; border-right: none; border-left: 1px solid #24242e; transform: translateX(100%); }
   .drawer-right.open { transform: translateX(0); }
-  .drawer h3 {
-    margin: 0 0 14px 0; color: var(--red); font-size: 14px;
-    letter-spacing: 1.5px; border-bottom: 1px solid #300a10; padding-bottom: 10px;
-  }
-  .new-chat-btn {
-    width: 100%; padding: 10px; background: rgba(255,30,56,0.16);
-    border: 1px solid var(--red); color: #fff; border-radius: 6px;
-    font-weight: bold; cursor: pointer; margin-bottom: 12px;
-  }
+  .drawer h3 { margin: 0 0 14px 0; color: var(--red); font-size: 13px; letter-spacing: 1.5px; border-bottom: 1px solid #222; padding-bottom: 10px; }
+  .new-chat-btn { width: 100%; padding: 10px; background: rgba(255,30,56,0.14); border: 1px solid var(--red); color: #fff; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 12px; }
   .session-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-  .session-item {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 9px 10px; background: #140508; border: 1px solid #2e0910;
-    border-radius: 6px; font-size: 13px; cursor: pointer;
-  }
-  .session-item.active { border-color: var(--red); background: #24070c; }
+  .session-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #15151d; border-radius: 8px; font-size: 13px; cursor: pointer; }
+  .session-item.active { border: 1px solid var(--red); }
   .del-sess { color: #888; background: none; border: none; font-size: 14px; cursor: pointer; }
   .setting-group { margin-bottom: 16px; }
-  .setting-group label { display: block; font-size: 11px; color: #aaa; margin-bottom: 6px; letter-spacing: 1px; }
-  .setting-group select, .toggle-row {
-    width: 100%; padding: 10px; background: #150508; border: 1px solid var(--red);
-    color: #fff; border-radius: 6px; font-size: 13px;
-  }
+  .setting-group label { display: block; font-size: 11px; color: #999; margin-bottom: 6px; letter-spacing: 1px; }
+  .setting-group select, .toggle-row { width: 100%; padding: 10px; background: #15151d; border: 1px solid #2d2d3a; color: #fff; border-radius: 8px; font-size: 13px; }
   .toggle-row { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
 </style>
 </head>
 <body>
 
-<div class="hud-stage">
-  <canvas id="fxCanvas"></canvas>
-  <div class="svg-core-wrap" id="reactor">
-    <svg viewBox="0 0 300 300" width="100%" height="100%">
-      <defs>
-        <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="28%" stop-color="#ff5c70"/>
-          <stop offset="65%" stop-color="#ff1e38"/>
-          <stop offset="100%" stop-color="#4a0009" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-
-      <!-- Outer Precision Calibration Ring -->
-      <g class="spin-cw">
-        <circle cx="150" cy="150" r="136" fill="none" stroke="#ff1e38" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="3 6"/>
-        <circle cx="150" cy="150" r="126" fill="none" stroke="#ff1e38" stroke-width="3" stroke-dasharray="45 18 8 18"/>
-        <path d="M150 8 L154 18 L146 18 Z M150 292 L154 282 L146 282 Z M8 150 L18 146 L18 154 Z M292 150 L282 146 L282 154 Z" fill="#ff4d63"/>
-      </g>
-
-      <!-- Counter-Rotating Segmented Armor Ring -->
-      <g class="spin-ccw">
-        <circle cx="150" cy="150" r="106" fill="none" stroke="#ff1e38" stroke-width="5" stroke-dasharray="28 14 4 14" stroke-opacity="0.85"/>
-        <circle cx="150" cy="150" r="95" fill="none" stroke="#ff6b7d" stroke-width="1.2" stroke-dasharray="2 8"/>
-      </g>
-
-      <!-- Inner Fast Tactical Ring -->
-      <g class="spin-fast">
-        <circle cx="150" cy="150" r="76" fill="none" stroke="#ff1e38" stroke-width="2.5" stroke-dasharray="18 12"/>
-        <circle cx="150" cy="150" r="64" fill="none" stroke="#ff1e38" stroke-width="4" stroke-dasharray="6 10" stroke-opacity="0.9"/>
-      </g>
-
-      <!-- Static HUD Crosshairs & Chevrons -->
-      <line x1="20" y1="150" x2="72" y2="150" stroke="#ff1e38" stroke-width="1.5" stroke-opacity="0.6"/>
-      <line x1="228" y1="150" x2="280" y2="150" stroke="#ff1e38" stroke-width="1.5" stroke-opacity="0.6"/>
-      <polyline points="262,142 272,150 262,158" fill="none" stroke="#ff5c70" stroke-width="2"/>
-      <polyline points="270,142 280,150 270,158" fill="none" stroke="#ff1e38" stroke-width="2"/>
-
-      <!-- Pulsing Energy Nucleus -->
-      <g class="pulse-core">
-        <circle cx="150" cy="150" r="48" fill="url(#coreGrad)"/>
-        <circle cx="150" cy="150" r="34" fill="none" stroke="#ff8596" stroke-width="1.5"/>
-        <circle cx="150" cy="150" r="14" fill="#fff"/>
-      </g>
-    </svg>
-  </div>
-</div>
-<div class="hud-frame"></div>
-
 <header>
-  <button class="core-btn" onclick="openDrawer('left')">« CORE ONLINE</button>
-  <div class="header-right">
-    <div class="ver-tag">ULTRON OS<br>v7.5</div>
-    <button class="gear-btn" onclick="openDrawer('right')">⚙️</button>
-  </div>
+  <button class="menu-btn" onclick="openDrawer('left')"><span class="dot-live"></span> ULTRON OS</button>
+  <div class="wake-pill" id="wakePill">👂 শুনছি...</div>
+  <button class="gear-btn" onclick="openDrawer('right')">⚙️</button>
 </header>
 
 <div id="chat"></div>
 
 <div class="bottom-dock">
-  <button class="plus-btn" onclick="createNewSession()" title="New Session">+</button>
+  <button class="plus-btn" onclick="createNewSession()" title="New Chat">+</button>
   <div class="cmd-box">
-    <input type="text" id="userInput" placeholder="Enter command..." onkeydown="if(event.key==='Enter') send()">
-    <button class="send-mini" onclick="send()">➤</button>
+    <input type="text" id="userInput" placeholder="ULTRON-কে লিখুন..." onkeydown="if(event.key==='Enter') send(false)">
+    <button class="send-mini" onclick="send(false)">➤</button>
   </div>
-  <button class="mic-orb" id="micBtn" onclick="startListening()">🎙️</button>
+  <button class="live-orb-btn" onclick="openLiveMode()" title="ULTRON Live">🎙️</button>
 </div>
 
-<!-- Overlay & History Drawer -->
+<!-- FULLSCREEN ULTRON LIVE CORE OVERLAY -->
+<div id="liveOverlay">
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="live-top">
+    <div class="live-badge">● ULTRON LIVE CORE</div>
+    <button class="live-close" onclick="closeLiveMode()">✕</button>
+  </div>
+
+  <div class="reactor-stage" id="reactor">
+    <svg viewBox="0 0 300 300" width="100%" height="100%">
+      <defs>
+        <radialGradient id="plasmaCore" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="22%" stop-color="#ff8596"/>
+          <stop offset="52%" stop-color="#ff1e38"/>
+          <stop offset="85%" stop-color="#66000d" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="metalRing" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ff6b7d"/>
+          <stop offset="50%" stop-color="#ff1e38"/>
+          <stop offset="100%" stop-color="#59000b"/>
+        </linearGradient>
+      </defs>
+      <g class="spin-cw">
+        <circle cx="150" cy="150" r="138" fill="none" stroke="#ff1e38" stroke-width="1.5" stroke-opacity="0.6" stroke-dasharray="2 5"/>
+        <circle cx="150" cy="150" r="126" fill="none" stroke="url(#metalRing)" stroke-width="6" stroke-dasharray="52 16 10 16"/>
+        <path d="M150 6 L156 20 L144 20 Z M150 294 L156 280 L144 280 Z M6 150 L20 144 L20 156 Z M294 150 L280 144 L280 156 Z" fill="#ff5c70"/>
+      </g>
+      <g class="spin-ccw">
+        <circle cx="150" cy="150" r="104" fill="none" stroke="#ff1e38" stroke-width="7" stroke-dasharray="32 14 6 14"/>
+        <circle cx="150" cy="150" r="91" fill="none" stroke="#ff8596" stroke-width="1.5" stroke-dasharray="3 7"/>
+      </g>
+      <g class="spin-fast">
+        <circle cx="150" cy="150" r="74" fill="none" stroke="#ff2a44" stroke-width="3.5" stroke-dasharray="20 10"/>
+        <circle cx="150" cy="150" r="61" fill="none" stroke="#ff1e38" stroke-width="5" stroke-dasharray="8 8"/>
+      </g>
+      <g class="core-pulse">
+        <circle cx="150" cy="150" r="56" fill="url(#plasmaCore)"/>
+        <circle cx="150" cy="150" r="35" fill="none" stroke="#ff9aa6" stroke-width="2"/>
+        <circle cx="150" cy="150" r="16" fill="#ffffff"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="live-subtitle">
+    <div class="live-status-txt" id="liveStatus">READY FOR COMMAND</div>
+    <div class="live-speech-txt" id="liveText">আমি আপনার আদেশের জন্য প্রস্তুত, সামির।</div>
+  </div>
+
+  <div class="live-controls">
+    <button class="live-mic-big" id="liveMicBtn" onclick="listenInLive()">🎙️</button>
+  </div>
+</div>
+
+<!-- Drawers -->
 <div class="overlay" id="overlay" onclick="closeDrawers()"></div>
 
 <div class="drawer" id="leftDrawer">
-  <h3>MEMORY ARCHIVES</h3>
-  <button class="new-chat-btn" onclick="createNewSession()">+ NEW COMMAND SESSION</button>
+  <h3>CHAT HISTORY</h3>
+  <button class="new-chat-btn" onclick="createNewSession()">+ NEW CHAT</button>
   <div class="session-list" id="sessionList"></div>
 </div>
 
-<!-- Settings Drawer -->
 <div class="drawer drawer-right" id="rightDrawer">
-  <h3>SYSTEM CONFIG</h3>
+  <h3>ULTRON SETTINGS</h3>
   <div class="setting-group">
-    <label>NEURAL CORE MODEL</label>
+    <label>AI MODEL</label>
     <select id="modelSelect" onchange="localStorage.setItem('ultron_model', this.value)">
       <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
       <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
@@ -310,26 +297,29 @@
     </select>
   </div>
   <div class="setting-group">
-    <label>VOICE SYNTHESIS</label>
+    <label>VOICE OUTPUT</label>
     <div class="toggle-row" onclick="toggleVoice()">
-      <span>ULTRON Audio Output</span>
+      <span>ULTRON Voice</span>
       <strong id="voiceState" style="color:var(--red)">ON</strong>
     </div>
   </div>
   <div class="setting-group">
-    <label>WAKE WORD ("ULTRON")</label>
+    <label>HANDS-FREE WAKE ("ULTRON")</label>
     <div class="toggle-row" onclick="toggleWake()">
-      <span>Hands-Free Listening</span>
+      <span>Auto-Open Live on Call</span>
       <strong id="wakeState" style="color:#777">OFF</strong>
     </div>
   </div>
 </div>
 
 <script>
-/* Real-time Waveform & Crimson Lightning Engine */
 const canvas = document.getElementById("fxCanvas");
 const ctx = canvas.getContext("2d");
-let coreActive = false;
+const liveOverlay = document.getElementById("liveOverlay");
+const reactor = document.getElementById("reactor");
+const wakePill = document.getElementById("wakePill");
+let isLiveOpen = false;
+let coreSurge = false;
 let phase = 0;
 
 function resizeCanvas() {
@@ -339,98 +329,113 @@ function resizeCanvas() {
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
-function drawLightning(x1, y1, x2, y2, displace) {
-  if (displace < 4) {
-    ctx.lineTo(x2, y2);
-    return;
-  }
+function drawBolt(x1, y1, x2, y2, displace) {
+  if (displace < 4) { ctx.lineTo(x2, y2); return; }
   const midX = (x1 + x2) / 2 + (Math.random() - 0.5) * displace;
   const midY = (y1 + y2) / 2 + (Math.random() - 0.5) * displace;
-  drawLightning(x1, y1, midX, midY, displace / 2);
-  drawLightning(midX, midY, x2, y2, displace / 2);
+  drawBolt(x1, y1, midX, midY, displace / 2);
+  drawBolt(midX, midY, x2, y2, displace / 2);
 }
 
-function animateHUD() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const cx = canvas.width / 2;
-  const cy = canvas.height / 2;
-
-  // Subtle Crimson Lightning Arcs
-  if (Math.random() < (coreActive ? 0.38 : 0.14)) {
-    const angle = Math.random() * Math.PI * 2;
-    const dist = coreActive ? 220 : 165;
+function animateLiveFX() {
+  if (isLiveOpen) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const cx = canvas.width / 2;
+    const cy = canvas.height * 0.45;
+    const boltCount = coreSurge ? 4 : 2;
+    for (let i = 0; i < boltCount; i++) {
+      if (Math.random() < (coreSurge ? 0.65 : 0.3)) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = coreSurge ? 260 : 190;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * 40, cy + Math.sin(angle) * 40);
+        drawBolt(cx + Math.cos(angle) * 40, cy + Math.sin(angle) * 40, cx + Math.cos(angle) * dist, cy + Math.sin(angle) * dist, 55);
+        ctx.strokeStyle = coreSurge ? "#ff7588" : "rgba(255, 30, 56, 0.55)";
+        ctx.lineWidth = coreSurge ? 2 : 1.3;
+        ctx.shadowColor = "#ff1e38";
+        ctx.shadowBlur = 16;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(angle) * 45, cy + Math.sin(angle) * 45);
-    drawLightning(
-      cx + Math.cos(angle) * 45,
-      cy + Math.sin(angle) * 45,
-      cx + Math.cos(angle) * dist,
-      cy + Math.sin(angle) * dist,
-      45
-    );
-    ctx.strokeStyle = coreActive ? "rgba(255, 90, 110, 0.55)" : "rgba(255, 30, 56, 0.28)";
-    ctx.lineWidth = 1.2;
+    const amp = coreSurge ? 46 : 10;
+    for (let x = 0; x <= canvas.width; x += 3) {
+      const env = Math.max(0, 1 - Math.abs(x - cx) / (canvas.width * 0.48));
+      const wave = Math.sin(x * 0.05 + phase) * 0.5 + Math.sin(x * 0.13 - phase * 1.9) * 0.35 + Math.cos(x * 0.25 + phase * 2.5) * 0.15;
+      const y = cy + wave * amp * env * (coreSurge ? (0.65 + Math.random() * 0.65) : 1);
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = coreSurge ? "#ff8596" : "#ff1e38";
+    ctx.lineWidth = coreSurge ? 2.8 : 1.8;
     ctx.shadowColor = "#ff1e38";
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = coreSurge ? 22 : 12;
     ctx.stroke();
     ctx.restore();
+    phase += coreSurge ? 0.28 : 0.08;
   }
-
-  // Horizontal ECG / Voice Frequency Waveform
-  ctx.save();
-  ctx.beginPath();
-  const amp = coreActive ? 34 : 7;
-  for (let x = 0; x <= canvas.width; x += 4) {
-    const distFromCenter = Math.abs(x - cx);
-    const envelope = Math.max(0, 1 - distFromCenter / (canvas.width * 0.46));
-    const wave =
-      Math.sin(x * 0.045 + phase) * 0.5 +
-      Math.sin(x * 0.11 - phase * 1.7) * 0.35 +
-      Math.cos(x * 0.23 + phase * 2.3) * 0.15;
-    const y = cy + wave * amp * envelope * (coreActive ? (0.6 + Math.random() * 0.6) : 1);
-    if (x === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.strokeStyle = coreActive ? "#ff6b7d" : "rgba(255, 30, 56, 0.65)";
-  ctx.lineWidth = coreActive ? 2.2 : 1.4;
-  ctx.shadowColor = "#ff1e38";
-  ctx.shadowBlur = coreActive ? 16 : 8;
-  ctx.stroke();
-  ctx.restore();
-
-  phase += coreActive ? 0.24 : 0.07;
-  requestAnimationFrame(animateHUD);
+  requestAnimationFrame(animateLiveFX);
 }
-animateHUD();
-
-/* App Logic */
+animateLiveFX();
+/* Speech & Recognition Management */
 const chat = document.getElementById("chat");
-const reactor = document.getElementById("reactor");
 const modelSelect = document.getElementById("modelSelect");
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 let currentSessionId = localStorage.getItem("ultron_sid") || ("sess_" + Date.now());
 let voiceEnabled = localStorage.getItem("ultron_voice") !== "false";
 let wakeMode = false;
-let wakeRec = null;
+let activeRec = null;
 
-function setCoreState(state) {
-  coreActive = state;
-  reactor.classList.toggle("active", state);
-}
+const WAKE_REGEX = /(ultron|altron|oltron|আল্ট্রন|আলট্রন|আলটন|অল্ট্রন|অলট্রন|অলটন|ওল্ট্রন|ওলটন|আলট্রোন|আল্ট্রোন)/i;
 
-if (localStorage.getItem("ultron_model")) {
-  modelSelect.value = localStorage.getItem("ultron_model");
-}
+if (localStorage.getItem("ultron_model")) modelSelect.value = localStorage.getItem("ultron_model");
 document.getElementById("voiceState").textContent = voiceEnabled ? "ON" : "OFF";
+
+function stopAllRec() {
+  if (activeRec) {
+    try { activeRec.onend = null; activeRec.abort(); } catch (e) {}
+    activeRec = null;
+  }
+}
+
+function unlockAudio() {
+  if ("speechSynthesis" in window) {
+    const u = new SpeechSynthesisUtterance("");
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function setSurge(val) {
+  coreSurge = val;
+  reactor.classList.toggle("surge", val);
+}
+
+function openLiveMode(autoListen = true) {
+  unlockAudio();
+  stopAllRec();
+  isLiveOpen = true;
+  liveOverlay.classList.add("show");
+  if (autoListen) {
+    setTimeout(listenInLive, 200);
+  }
+}
+
+function closeLiveMode() {
+  isLiveOpen = false;
+  setSurge(false);
+  stopAllRec();
+  liveOverlay.classList.remove("show");
+  document.getElementById("liveMicBtn").classList.remove("listening");
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (wakeMode) setTimeout(startWakeLoop, 400);
+}
 
 function openDrawer(side) {
   document.getElementById("overlay").classList.add("show");
-  if (side === "left") {
-    loadSessions();
-    document.getElementById("leftDrawer").classList.add("open");
-  } else {
-    document.getElementById("rightDrawer").classList.add("open");
-  }
+  if (side === "left") { loadSessions(); document.getElementById("leftDrawer").classList.add("open"); }
+  else document.getElementById("rightDrawer").classList.add("open");
 }
 function closeDrawers() {
   document.getElementById("overlay").classList.remove("show");
@@ -444,81 +449,165 @@ function toggleVoice() {
   const el = document.getElementById("voiceState");
   el.textContent = voiceEnabled ? "ON" : "OFF";
   el.style.color = voiceEnabled ? "var(--red)" : "#777";
-  if (!voiceEnabled) window.speechSynthesis.cancel();
+  if (!voiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
 }
 
-function speak(text) {
-  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+function speak(text, inLive = false) {
+  if (!voiceEnabled || !("speechSynthesis" in window)) {
+    if (inLive && isLiveOpen) setTimeout(listenInLive, 500);
+    return;
+  }
   window.speechSynthesis.cancel();
   const clean = text.replace(/[*#`]/g, "");
   const utter = new SpeechSynthesisUtterance(clean);
   utter.lang = /[\u0980-\u09FF]/.test(clean) ? "bn-BD" : "en-US";
-  utter.pitch = 0.72;
+  utter.pitch = 0.75;
   utter.rate = 1.02;
-  utter.onstart = () => setCoreState(true);
+  utter.onstart = () => {
+    setSurge(true);
+    if (inLive) document.getElementById("liveStatus").textContent = "ULTRON SPEAKING...";
+  };
   utter.onend = () => {
-    setCoreState(false);
-    if (wakeMode) startWakeLoop();
+    setSurge(false);
+    if (inLive && isLiveOpen) {
+      document.getElementById("liveStatus").textContent = "LISTENING...";
+      setTimeout(listenInLive, 350);
+    } else if (wakeMode && !isLiveOpen) {
+      setTimeout(startWakeLoop, 400);
+    }
+  };
+  utter.onerror = () => {
+    setSurge(false);
+    if (inLive && isLiveOpen) setTimeout(listenInLive, 400);
   };
   window.speechSynthesis.speak(utter);
 }
 
 function toggleWake() {
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRec) return alert("এই ব্রাউজারে ভয়েস রিকগনিশন সাপোর্ট নেই।");
+  if (!SpeechRec) return alert("এই ব্রাউজারে ভয়েস সাপোর্ট নেই।");
+  unlockAudio();
   wakeMode = !wakeMode;
   const el = document.getElementById("wakeState");
   el.textContent = wakeMode ? "ON" : "OFF";
   el.style.color = wakeMode ? "var(--red)" : "#777";
-  if (wakeMode) startWakeLoop();
-  else if (wakeRec) wakeRec.stop();
+  wakePill.style.display = wakeMode ? "block" : "none";
+  if (wakeMode) {
+    closeDrawers();
+    startWakeLoop();
+  } else {
+    stopAllRec();
+  }
 }
 
 function startWakeLoop() {
-  if (!wakeMode) return;
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  wakeRec = new SpeechRec();
-  wakeRec.lang = "bn-BD";
-  wakeRec.onresult = (e) => {
-    const heard = e.results[0][0].transcript.trim();
-    if (/ultron|আল্ট্রন|আলট্রন/i.test(heard)) {
-      const cmd = heard.replace(/ultron|আল্ট্রন|আলট্রন/gi, "").trim();
-      if (cmd) {
+  if (!wakeMode || isLiveOpen || !SpeechRec) return;
+  stopAllRec();
+  const rec = new SpeechRec();
+  activeRec = rec;
+  rec.lang = "bn-BD";
+  rec.interimResults = true;
+  rec.continuous = false;
+
+  rec.onstart = () => { wakePill.textContent = "👂 Ultron ডাকুন..."; };
+  rec.onresult = (e) => {
+    let transcript = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      transcript += e.results[i][0].transcript;
+    }
+    wakePill.textContent = "👂 " + transcript;
+    if (WAKE_REGEX.test(transcript)) {
+      const isFinal = e.results[e.results.length - 1].isFinal;
+      const cmd = transcript.replace(WAKE_REGEX, "").trim();
+      if (cmd.length > 2 && isFinal) {
+        stopAllRec();
+        openLiveMode(false);
+        document.getElementById("liveText").textContent = "আপনি: " + cmd;
         document.getElementById("userInput").value = cmd;
-        send();
-      } else {
-        speak("আমি আপনার আদেশের জন্য প্রস্তুত, সামির। বলুন।");
+        send(true);
+      } else if (isFinal) {
+        stopAllRec();
+        openLiveMode(false);
+        const greet = "আমি শুনছি সামির, বলুন।";
+        document.getElementById("liveText").textContent = greet;
+        speak(greet, true);
       }
     }
   };
-  wakeRec.onend = () => {
-    if (wakeMode && !window.speechSynthesis.speaking) setTimeout(startWakeLoop, 300);
+  rec.onerror = (e) => {
+    if (e.error === "not-allowed") {
+      wakeMode = false;
+      wakePill.style.display = "none";
+      alert("মাইক্রোফোন পারমিশন ব্লক করা আছে। Chrome-এ মাইক Allow করুন।");
+    }
   };
-  try { wakeRec.start(); } catch (e) {}
+  rec.onend = () => {
+    if (wakeMode && !isLiveOpen && !window.speechSynthesis.speaking) {
+      setTimeout(startWakeLoop, 450);
+    }
+  };
+  try { rec.start(); } catch (e) { setTimeout(startWakeLoop, 800); }
 }
 
-function startListening() {
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+function listenInLive() {
   if (!SpeechRec) return alert("ভয়েস ইনপুট সাপোর্ট করছে না।");
+  unlockAudio();
+  stopAllRec();
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
   const rec = new SpeechRec();
+  activeRec = rec;
   rec.lang = "bn-BD";
-  const btn = document.getElementById("micBtn");
-  btn.classList.add("listening");
-  setCoreState(true);
-  rec.onresult = (e) => {
-    document.getElementById("userInput").value = e.results[0][0].transcript;
-    send();
+  rec.interimResults = true;
+  rec.continuous = false;
+
+  const btn = document.getElementById("liveMicBtn");
+  const statusEl = document.getElementById("liveStatus");
+  const textEl = document.getElementById("liveText");
+  let finalSpoken = "";
+
+  rec.onstart = () => {
+    btn.classList.add("listening");
+    setSurge(true);
+    statusEl.textContent = "LISTENING... কথা বলুন";
   };
-  rec.onend = () => { btn.classList.remove("listening"); setCoreState(false); };
-  rec.onerror = () => { btn.classList.remove("listening"); setCoreState(false); };
-  rec.start();
+
+  rec.onresult = (e) => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finalSpoken += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    textEl.textContent = "আপনি: " + (finalSpoken || interim);
+  };
+
+  rec.onerror = (e) => {
+    btn.classList.remove("listening");
+    setSurge(false);
+    if (e.error === "not-allowed") statusEl.textContent = "MIC PERMISSION DENIED";
+    else if (e.error === "no-speech") statusEl.textContent = "কিছু শোনা যায়নি — আবার মাইক চাপুন";
+    else statusEl.textContent = "MIC ERROR (" + e.error + ") — আবার চাপুন";
+  };
+
+  rec.onend = () => {
+    btn.classList.remove("listening");
+    setSurge(false);
+    const cleanCmd = finalSpoken.trim();
+    if (cleanCmd && isLiveOpen) {
+      document.getElementById("userInput").value = cleanCmd;
+      send(true);
+    } else if (isLiveOpen) {
+      statusEl.textContent = "TAP MIC TO SPEAK";
+    }
+  };
+
+  try { rec.start(); } catch (e) { statusEl.textContent = "TAP MIC TO SPEAK"; }
 }
 
 function renderMsg(role, text) {
   const wrap = document.createElement("div");
   wrap.className = "msg-wrap " + (role === "user" ? "user" : "ai");
-  const tag = role === "user" ? "USER // SAMIR" : "AI // CORE";
-  const prefix = role === "user" ? "User: " : "<strong>ULTRON:</strong> ";
+  const tag = role === "user" ? "SAMIR" : "ULTRON";
+  const prefix = role === "user" ? "" : "<strong>ULTRON:</strong> ";
   wrap.innerHTML = `<div class="hud-tag">${tag}</div><div class="msg ${role === "user" ? "user" : "ai"}">${prefix}${text}</div>`;
   chat.appendChild(wrap);
   chat.scrollTop = chat.scrollHeight;
@@ -566,24 +655,21 @@ async function loadHistory() {
     const res = await fetch("/history/" + currentSessionId);
     const data = await res.json();
     chat.innerHTML = "";
-    if (data.length === 0) {
-      renderMsg("ai", "আমি আপনার আদেশের জন্য প্রস্তুত। বলুন।");
-    } else {
-      data.forEach(m => renderMsg(m.role, m.content));
-    }
+    if (data.length === 0) renderMsg("ai", "আমি আপনার আদেশের জন্য প্রস্তুত। বলুন।");
+    else data.forEach(m => renderMsg(m.role, m.content));
   } catch (e) {
     renderMsg("ai", "আমি আপনার আদেশের জন্য প্রস্তুত। বলুন।");
   }
 }
 
-async function send() {
+async function send(fromLive = false) {
   const input = document.getElementById("userInput");
   const text = input.value.trim();
   if (!text) return;
 
   renderMsg("user", text);
   input.value = "";
-  setCoreState(true);
+  if (fromLive) document.getElementById("liveStatus").textContent = "PROCESSING...";
 
   try {
     const res = await fetch("/chat", {
@@ -594,11 +680,11 @@ async function send() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "Server Error");
     renderMsg("ai", data.reply);
-    speak(data.reply);
+    if (fromLive) document.getElementById("liveText").textContent = data.reply;
+    speak(data.reply, fromLive);
   } catch (e) {
     renderMsg("ai", "SYSTEM ERROR: " + e.message);
-  } finally {
-    if (!window.speechSynthesis.speaking) setCoreState(false);
+    if (fromLive) document.getElementById("liveText").textContent = "ERROR: " + e.message;
   }
 }
 
