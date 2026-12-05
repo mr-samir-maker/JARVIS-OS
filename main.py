@@ -7,8 +7,8 @@ from pydantic import BaseModel
 
 app = FastAPI()
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 
 conn = sqlite3.connect("jarvis_os.db", check_same_thread=False)
 conn.execute("""
@@ -26,6 +26,13 @@ CREATE TABLE IF NOT EXISTS messages (
     content TEXT
 )
 """)
+conn.execute("""
+CREATE TABLE IF NOT EXISTS memory (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    notes TEXT
+)
+""")
+conn.execute("INSERT OR IGNORE INTO memory (id, notes) VALUES (1, '')")
 conn.commit()
 
 class ChatReq(BaseModel):
@@ -33,12 +40,26 @@ class ChatReq(BaseModel):
     message: str
     model: str = "gemini-3.5-flash-lite"
 
+class MemoryReq(BaseModel):
+    notes: str
+
 @app.get("/", response_class=HTMLResponse)
 def home():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     html_path = os.path.join(base_dir, "index.html")
     with open(html_path, "r", encoding="utf-8") as f:
         return HTMLResponse(f.read())
+
+@app.get("/memory")
+def get_memory():
+    row = conn.execute("SELECT notes FROM memory WHERE id = 1").fetchone()
+    return {"notes": row[0] if row else ""}
+
+@app.post("/memory")
+def save_memory(req: MemoryReq):
+    conn.execute("UPDATE memory SET notes = ? WHERE id = 1", (req.notes,))
+    conn.commit()
+    return {"status": "saved"}
 
 @app.get("/sessions")
 def list_sessions():
@@ -57,6 +78,12 @@ def delete_session(session_id: str):
     conn.commit()
     return {"status": "deleted"}
 
+def safe_json(res: httpx.Response):
+    try:
+        return res.json()
+    except Exception:
+        return {"error": {"message": (res.text or "Invalid server response")[:180]}}
+
 @app.post("/chat")
 async def chat(req: ChatReq):
     exists = conn.execute("SELECT 1 FROM sessions WHERE id = ?", (req.session_id,)).fetchone()
@@ -70,7 +97,12 @@ async def chat(req: ChatReq):
     rows = conn.execute("SELECT role, content FROM messages WHERE session_id = ? ORDER BY id DESC LIMIT 12", (req.session_id,)).fetchall()
     recent = list(reversed(rows))
 
-    sys_prompt = "তুমি JARVIS-OS, সামিরের একটি অত্যন্ত বুদ্ধিমান, দ্রুত ও বিশ্বস্ত ব্যক্তিগত সাইবারনেটিক AI সিস্টেম। সামিরকে সংক্ষেপে, স্পষ্ট ও আত্মবিশ্বাসের সাথে বাংলায় বা ইংরেজিতে উত্তর দাও।"
+    mem_row = conn.execute("SELECT notes FROM memory WHERE id = 1").fetchone()
+    mem_notes = (mem_row[0] if mem_row else "").strip()
+
+    sys_prompt = "তুমি JARVIS-OS, সামিরের একটি বুদ্ধিমান, দ্রুত ও বিশ্বস্ত ব্যক্তিগত AI অ্যাসিস্ট্যান্ট। সংক্ষেপে, স্পষ্ট ও আত্মবিশ্বাসের সাথে বাংলায় বা ইংরেজিতে উত্তর দাও।"
+    if mem_notes:
+        sys_prompt += f"\n\nব্যবহারকারীর স্থায়ী পার্সোনাল মেমোরি:\n{mem_notes}"
 
     async with httpx.AsyncClient() as client:
         if req.model.startswith("gemini"):
@@ -87,13 +119,14 @@ async def chat(req: ChatReq):
                 json={"systemInstruction": {"parts": [{"text": sys_prompt}]}, "contents": contents},
                 timeout=30.0
             )
-            data = res.json()
+            data = safe_json(res)
             if res.status_code != 200:
-                raise HTTPException(status_code=res.status_code, detail=data.get("error", {}).get("message", "Gemini API Error"))
+                msg = data.get("error", {}).get("message", "Gemini API Error") if isinstance(data, dict) else "Gemini API Error"
+                raise HTTPException(status_code=res.status_code, detail=msg)
             reply = data["candidates"][0]["content"]["parts"][0]["text"]
         else:
             if not GROQ_API_KEY:
-                raise HTTPException(status_code=500, detail="Render-এ GROQ_API_KEY সেট করা নেই।")
+                raise HTTPException(status_code=400, detail="Render-এ GROQ_API_KEY সেট করা নেই। Groq মডেল চালাতে Environment-এ GROQ_API_KEY যোগ করো।")
             messages = [{"role": "system", "content": sys_prompt}]
             for r in recent:
                 messages.append({"role": r[0], "content": r[1]})
@@ -104,12 +137,13 @@ async def chat(req: ChatReq):
                 json={"model": req.model, "messages": messages},
                 timeout=30.0
             )
-            data = res.json()
+            data = safe_json(res)
             if res.status_code != 200:
-                raise HTTPException(status_code=res.status_code, detail=data.get("error", {}).get("message", "Groq API Error"))
+                err_obj = data.get("error", {}) if isinstance(data, dict) else {}
+                msg = err_obj.get("message") if isinstance(err_obj, dict) else str(err_obj)
+                raise HTTPException(status_code=res.status_code, detail=msg or "Groq API Error")
             reply = data["choices"][0]["message"]["content"]
 
     conn.execute("INSERT INTO messages (session_id, role, content) VALUES (?, ?, ?)", (req.session_id, "assistant", reply))
     conn.commit()
     return {"reply": reply}
-    
