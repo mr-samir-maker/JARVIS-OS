@@ -9,10 +9,11 @@
 <style>
   :root {
     --bg: #08080b;
-    --surface: #121217;
+    --surface: #121218;
+    --silver: #d4d7de;
     --red: #ff1e38;
     --border: rgba(255, 30, 56, 0.35);
-    --text: #ececf1;
+    --text: #f0f1f5;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -22,13 +23,14 @@
     overflow: hidden; display: flex; flex-direction: column;
   }
 
+  /* Clean Main Chat Header */
   header {
     display: flex; justify-content: space-between; align-items: center;
     padding: 12px 16px; background: #0c0c10;
     border-bottom: 1px solid #1e1e26; z-index: 10;
   }
   .menu-btn {
-    background: transparent; border: none; color: #e2e2e8;
+    background: transparent; border: none; color: var(--silver);
     font-size: 15px; font-weight: 700; letter-spacing: 1px;
     display: flex; align-items: center; gap: 8px; cursor: pointer;
   }
@@ -39,25 +41,27 @@
   .wake-pill {
     font-size: 11px; padding: 4px 10px; border-radius: 14px;
     background: rgba(255, 30, 56, 0.14); border: 1px solid var(--red);
-    color: #ff6b7d; display: none; max-width: 170px;
+    color: #ff7588; display: none; max-width: 165px;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .gear-btn {
+  .header-actions { display: flex; gap: 8px; }
+  .icon-btn {
     width: 36px; height: 36px; border-radius: 8px;
     background: #15151c; border: 1px solid #262630;
-    color: #d8d8e0; font-size: 17px; cursor: pointer;
+    color: var(--silver); font-size: 16px; cursor: pointer;
   }
 
+  /* Clean Home Chat Stream */
   #chat {
     flex: 1; padding: 16px; overflow-y: auto;
     display: flex; flex-direction: column; gap: 14px;
-    background: radial-gradient(circle at 50% 0%, #14080b 0%, #08080b 55%);
+    background: radial-gradient(circle at 50% 0%, #15070a 0%, #08080b 58%);
   }
   .msg-wrap { display: flex; flex-direction: column; max-width: 85%; }
   .msg-wrap.user { align-self: flex-end; }
   .msg-wrap.ai { align-self: flex-start; }
   .hud-tag {
-    font-size: 10px; letter-spacing: 1.2px; color: #7a7a88;
+    font-size: 10px; letter-spacing: 1.2px; color: #858894;
     margin-bottom: 4px; font-weight: 600;
   }
   .msg-wrap.ai .hud-tag { color: var(--red); }
@@ -66,19 +70,20 @@
     padding: 11px 15px; font-size: 14.5px; line-height: 1.5;
     white-space: pre-wrap; word-wrap: break-word; border-radius: 14px;
   }
-  .msg.user { background: #1d1e26; color: #fff; border-bottom-right-radius: 3px; }
-  .msg.ai { background: #130b0e; border: 1px solid rgba(255,30,56,0.3); color: #f4eef0; border-bottom-left-radius: 3px; }
-  .msg.ai strong { color: #ff475e; }
+  .msg.user { background: #1c1d24; color: #fff; border-bottom-right-radius: 3px; }
+  .msg.ai { background: #130a0d; border: 1px solid rgba(255,30,56,0.3); color: #f4eef0; border-bottom-left-radius: 3px; }
+  .msg.ai strong { color: #ff4d63; }
 
+  /* Bottom Input Bar */
   .bottom-dock {
     padding: 10px 12px; background: #0c0c10;
     border-top: 1px solid #1e1e26;
     display: flex; align-items: center; gap: 8px; z-index: 10;
   }
-  .plus-btn {
+  .circle-btn {
     width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
-    background: #17171f; border: 1px solid #2a2a36;
-    color: #fff; font-size: 22px; cursor: pointer;
+    background: #16161e; border: 1px solid #2b2b38;
+    color: var(--silver); font-size: 20px; cursor: pointer;
   }
   .cmd-box {
     flex: 1; display: flex; align-items: center;
@@ -95,20 +100,20 @@
   }
   .live-orb-btn {
     width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
-    background: radial-gradient(circle, #ff2a44 0%, #990014 100%);
-    border: 1.5px solid #ff7588;
+    background: radial-gradient(circle, #ff2a44 0%, #8f0012 100%);
+    border: 1.5px solid #ff8596;
     box-shadow: 0 0 14px rgba(255,30,56,0.5);
     color: #fff; font-size: 19px; cursor: pointer;
   }
 
-  /* FULLSCREEN JARVIS-OS LIVE CORE OVERLAY */
+  /* DEDICATED VOICE MODE OVERLAY */
   #liveOverlay {
     position: fixed; inset: 0; z-index: 50;
     background: radial-gradient(circle at 50% 45%, #240308 0%, #090103 55%, #020001 100%);
     display: none; flex-direction: column; justify-content: space-between;
     align-items: center; padding: 20px 16px 28px 16px;
   }
-  #liveOverlay.show { display: flex; animation: fadeIn 0.25s ease; }
+  #liveOverlay.show { display: flex; animation: fadeIn 0.22s ease; }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
   .live-top {
@@ -118,8 +123,7 @@
   .live-badge {
     padding: 5px 12px; border-radius: 20px;
     background: rgba(255, 30, 56, 0.16); border: 1px solid var(--red);
-    color: #ff5c70; font-size: 11px; font-weight: 800; letter-spacing: 2px;
-    box-shadow: 0 0 15px rgba(255,30,56,0.4);
+    color: #ff6b7d; font-size: 11px; font-weight: 800; letter-spacing: 2px;
   }
   .live-close {
     width: 38px; height: 38px; border-radius: 50%;
@@ -127,7 +131,6 @@
     color: #fff; font-size: 18px; cursor: pointer;
   }
 
-  /* 3D Spherical Reactor Stage */
   .core-stage {
     position: relative; width: 340px; height: 340px;
     display: flex; align-items: center; justify-content: center;
@@ -138,23 +141,30 @@
   }
   .reactor-svg {
     position: relative; z-index: 1; width: 310px; height: 310px;
-    filter: drop-shadow(0 0 24px rgba(255, 25, 50, 0.8));
+    filter: drop-shadow(0 0 22px rgba(255, 25, 50, 0.75));
     transition: transform 0.25s ease, filter 0.25s ease;
   }
-  .core-stage.surge .reactor-svg {
+  .core-stage[data-state="speaking"] .reactor-svg {
     transform: scale(1.06);
-    filter: drop-shadow(0 0 42px rgba(255, 60, 85, 1));
+    filter: drop-shadow(0 0 40px rgba(255, 60, 85, 1));
   }
-  .spin-cw { transform-origin: 150px 150px; animation: spinCW 20s linear infinite; }
-  .spin-ccw { transform-origin: 150px 150px; animation: spinCCW 12s linear infinite; }
-  .spin-fast { transform-origin: 150px 150px; animation: spinCW 6s linear infinite; }
+  .core-stage[data-state="thinking"] .reactor-svg {
+    filter: drop-shadow(0 0 32px rgba(255, 110, 125, 0.9));
+  }
+  .spin-cw { transform-origin: 150px 150px; animation: spinCW 22s linear infinite; }
+  .spin-ccw { transform-origin: 150px 150px; animation: spinCCW 13s linear infinite; }
+  .spin-fast { transform-origin: 150px 150px; animation: spinCW 7s linear infinite; }
+  .core-stage[data-state="thinking"] .spin-cw { animation-duration: 5s; }
+  .core-stage[data-state="thinking"] .spin-ccw { animation-duration: 3.5s; }
+  .core-stage[data-state="thinking"] .spin-fast { animation-duration: 2.2s; }
+
   @keyframes spinCW { 100% { transform: rotate(360deg); } }
   @keyframes spinCCW { 100% { transform: rotate(-360deg); } }
 
   .live-subtitle {
     position: relative; z-index: 5; width: 92%; max-width: 420px;
     text-align: center; min-height: 75px;
-    background: rgba(14, 4, 6, 0.82); border: 1px solid rgba(255,30,56,0.45);
+    background: rgba(14, 4, 6, 0.84); border: 1px solid rgba(255,30,56,0.45);
     border-radius: 12px; padding: 12px 16px; backdrop-filter: blur(6px);
   }
   .live-status-txt {
@@ -179,11 +189,11 @@
   }
   @keyframes micPulse { from { transform: scale(0.96); } to { transform: scale(1.12); } }
 
-  /* Side Drawers */
+  /* Drawers & Modals */
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 20; display: none; }
   .overlay.show { display: block; }
   .drawer {
-    position: fixed; top: 0; bottom: 0; width: 275px;
+    position: fixed; top: 0; bottom: 0; width: 280px;
     background: #0d0d12; border-right: 1px solid #24242e;
     z-index: 30; transform: translateX(-100%); transition: transform 0.25s ease;
     display: flex; flex-direction: column; padding: 16px;
@@ -201,6 +211,26 @@
   .setting-group label { display: block; font-size: 11px; color: #999; margin-bottom: 6px; letter-spacing: 1px; }
   .setting-group select, .toggle-row { width: 100%; padding: 10px; background: #15151d; border: 1px solid #2d2d3a; color: #fff; border-radius: 8px; font-size: 13px; }
   .toggle-row { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+
+  .modal {
+    position: fixed; inset: 0; z-index: 40; display: none;
+    align-items: center; justify-content: center; padding: 16px;
+    background: rgba(0,0,0,0.8);
+  }
+  .modal.show { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 400px; background: #101016;
+    border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+  }
+  .modal-card h3 { margin: 0 0 8px 0; color: var(--silver); font-size: 15px; }
+  .modal-card p { margin: 0 0 10px 0; font-size: 12.5px; color: #9a9da8; }
+  .modal-card textarea {
+    width: 100%; height: 120px; background: #171720; border: 1px solid #2c2c3a;
+    border-radius: 8px; color: #fff; padding: 10px; font-size: 13.5px; resize: none;
+  }
+  .modal-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .btn-sec { padding: 8px 14px; border-radius: 8px; background: #1b1b24; border: 1px solid #30303e; color: #ccc; cursor: pointer; }
+  .btn-pri { padding: 8px 16px; border-radius: 8px; background: var(--red); border: none; color: #fff; font-weight: bold; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -208,49 +238,50 @@
 <header>
   <button class="menu-btn" onclick="openDrawer('left')"><span class="dot-live"></span> JARVIS-OS</button>
   <div class="wake-pill" id="wakePill">👂 শুনছি...</div>
-  <button class="gear-btn" onclick="openDrawer('right')">⚙️</button>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="openMemoryModal()" title="Personal Memory">🧠</button>
+    <button class="icon-btn" onclick="openDrawer('right')" title="Settings">⚙️</button>
+  </div>
 </header>
 
 <div id="chat"></div>
 
 <div class="bottom-dock">
-  <button class="plus-btn" onclick="createNewSession()" title="New Chat">+</button>
+  <button class="circle-btn" onclick="createNewSession()" title="New Chat">+</button>
+  <button class="circle-btn" onclick="attachNote()" title="Attach Context">📎</button>
   <div class="cmd-box">
     <input type="text" id="userInput" placeholder="JARVIS-কে লিখুন..." onkeydown="if(event.key==='Enter') send(false)">
     <button class="send-mini" onclick="send(false)">➤</button>
   </div>
-  <button class="live-orb-btn" onclick="openLiveMode()" title="JARVIS-OS Live">🎙️</button>
+  <button class="live-orb-btn" onclick="openLiveMode()" title="JARVIS-OS Voice Mode">🎙️</button>
 </div>
 
-<!-- FULLSCREEN JARVIS-OS LIVE CORE OVERLAY -->
+<!-- FULLSCREEN JARVIS-OS VOICE MODE -->
 <div id="liveOverlay">
   <div class="live-top">
     <div class="live-badge">● JARVIS-OS LIVE CORE</div>
     <button class="live-close" onclick="closeLiveMode()">✕</button>
   </div>
 
-  <div class="core-stage" id="coreStage">
+  <div class="core-stage" id="coreStage" data-state="idle">
     <canvas id="coreCanvas" width="340" height="340"></canvas>
     <svg class="reactor-svg" viewBox="0 0 300 300">
       <defs>
         <linearGradient id="armorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#ff6b7d"/>
-          <stop offset="50%" stop-color="#ff1e38"/>
+          <stop offset="0%" stop-color="#e5e8ef"/>
+          <stop offset="45%" stop-color="#ff1e38"/>
           <stop offset="100%" stop-color="#4d0009"/>
         </linearGradient>
       </defs>
-      <!-- Outer Segmented Armor -->
       <g class="spin-cw">
         <circle cx="150" cy="150" r="142" fill="none" stroke="#ff1e38" stroke-width="1" stroke-opacity="0.5" stroke-dasharray="2 6"/>
         <circle cx="150" cy="150" r="130" fill="none" stroke="url(#armorGrad)" stroke-width="6" stroke-dasharray="55 18 10 18"/>
         <path d="M150 4 L156 18 L144 18 Z M150 296 L156 282 L144 282 Z M4 150 L18 144 L18 156 Z M296 150 L282 144 L282 156 Z" fill="#ff5c70"/>
       </g>
-      <!-- Middle Counter-Rotating Ring -->
       <g class="spin-ccw">
         <circle cx="150" cy="150" r="108" fill="none" stroke="#ff1e38" stroke-width="6" stroke-dasharray="30 14 5 14"/>
         <circle cx="150" cy="150" r="95" fill="none" stroke="#ff8596" stroke-width="1.2" stroke-dasharray="2 7"/>
       </g>
-      <!-- Inner Fast Containment Ring -->
       <g class="spin-fast">
         <circle cx="150" cy="150" r="78" fill="none" stroke="#ff2a44" stroke-width="3" stroke-dasharray="18 10"/>
       </g>
@@ -258,7 +289,7 @@
   </div>
 
   <div class="live-subtitle">
-    <div class="live-status-txt" id="liveStatus">READY FOR COMMAND</div>
+    <div class="live-status-txt" id="liveStatus">IDLE // READY</div>
     <div class="live-speech-txt" id="liveText">আমি আপনার আদেশের জন্য প্রস্তুত, সামির।</div>
   </div>
 
@@ -267,7 +298,20 @@
   </div>
 </div>
 
-<!-- Drawers -->
+<!-- PERSONAL MEMORY MODAL -->
+<div class="modal" id="memoryModal">
+  <div class="modal-card">
+    <h3>🧠 Personal Memory</h3>
+    <p>আপনার পছন্দ, নাম বা নিয়ম লিখে রাখুন—JARVIS-OS সব চ্যাটে তা মনে রাখবে।</p>
+    <textarea id="memoryInput" placeholder="যেমন: আমার নাম সামির, আমি বাংলাদেশে থাকি, উত্তর সংক্ষেপে দেবে..."></textarea>
+    <div class="modal-btns">
+      <button class="btn-sec" onclick="closeMemoryModal()">বাতিল</button>
+      <button class="btn-pri" onclick="saveMemory()">সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- DRAWERS -->
 <div class="overlay" id="overlay" onclick="closeDrawers()"></div>
 
 <div class="drawer" id="leftDrawer">
@@ -282,10 +326,7 @@
     <label>AI MODEL</label>
     <select id="modelSelect" onchange="localStorage.setItem('jarvis_model', this.value)">
       <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
-      <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
-      <option value="openai/gpt-oss-120b">GPT-OSS 120B (Groq)</option>
       <option value="llama-3.3-70b-versatile">Llama 3.3 70B (Groq)</option>
-      <option value="qwen/qwen3-32b">Qwen 3 32B (Groq)</option>
     </select>
   </div>
   <div class="setting-group">
@@ -305,37 +346,75 @@
 </div>
 
 <script>
-/* 3D Spherical Radial Sound-Core Engine (Voice radiates from inside the orb) */
+/* Real Mic Audio Level + 4 States (idle, listening, thinking, speaking) */
 const coreCanvas = document.getElementById("coreCanvas");
 const cctx = coreCanvas.getContext("2d");
 const liveOverlay = document.getElementById("liveOverlay");
 const coreStage = document.getElementById("coreStage");
 const wakePill = document.getElementById("wakePill");
+
 let isLiveOpen = false;
-let coreSurge = false;
+let coreState = "idle"; // idle | listening | thinking | speaking
+let micLevel = 0; // 0.0 to 1.0 from real microphone
 let rotAngle = 0;
 let shockwaves = [];
+let audioCtx = null, analyser = null, micStream = null, micData = null;
+
+async function startMicMeter() {
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    if (!micStream) {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    }
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === "suspended") await audioCtx.resume();
+    const src = audioCtx.createMediaStreamSource(micStream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 128;
+    src.connect(analyser);
+    micData = new Uint8Array(analyser.frequencyBinCount);
+  } catch (e) {}
+}
+
+function sampleMicLevel() {
+  if (coreState === "listening" && analyser && micData) {
+    analyser.getByteFrequencyData(micData);
+    let sum = 0;
+    for (let i = 0; i < micData.length; i++) sum += micData[i];
+    const avg = sum / micData.length;
+    const target = Math.min(1, avg / 95);
+    micLevel += (target - micLevel) * 0.35;
+  } else if (coreState === "speaking") {
+    const target = 0.45 + Math.abs(Math.sin(rotAngle * 14)) * 0.5;
+    micLevel += (target - micLevel) * 0.3;
+  } else if (coreState === "thinking") {
+    const target = 0.22 + Math.abs(Math.cos(rotAngle * 10)) * 0.18;
+    micLevel += (target - micLevel) * 0.2;
+  } else {
+    micLevel += (0.04 - micLevel) * 0.15;
+  }
+}
 
 function renderCoreFX() {
   if (isLiveOpen) {
+    sampleMicLevel();
     const w = coreCanvas.width;
     const h = coreCanvas.height;
     const cx = w / 2;
     const cy = h / 2;
     cctx.clearRect(0, 0, w, h);
 
-    // 1. Expanding Energy Shockwaves from Center when speaking
-    if (coreSurge && Math.random() < 0.16) {
-      shockwaves.push({ r: 22, alpha: 0.9 });
+    const energy = micLevel;
+    if ((coreState === "speaking" || (coreState === "listening" && energy > 0.35)) && Math.random() < 0.22) {
+      shockwaves.push({ r: 24, alpha: 0.85 });
     }
     for (let i = shockwaves.length - 1; i >= 0; i--) {
       const sw = shockwaves[i];
-      sw.r += 2.6;
+      sw.r += 2.5 + energy * 2;
       sw.alpha -= 0.022;
-      if (sw.alpha <= 0 || sw.r > 130) {
-        shockwaves.splice(i, 1);
-        continue;
-      }
+      if (sw.alpha <= 0 || sw.r > 132) { shockwaves.splice(i, 1); continue; }
       cctx.beginPath();
       cctx.arc(cx, cy, sw.r, 0, Math.PI * 2);
       cctx.strokeStyle = `rgba(255, 110, 130, ${sw.alpha})`;
@@ -343,7 +422,6 @@ function renderCoreFX() {
       cctx.stroke();
     }
 
-    // 2. Rotating 360-degree Circular Equalizer Rays inside the Core
     const bars = 48;
     const baseR = 34;
     cctx.save();
@@ -351,10 +429,8 @@ function renderCoreFX() {
     cctx.rotate(rotAngle);
     for (let i = 0; i < bars; i++) {
       const angle = (i / bars) * Math.PI * 2;
-      const waveVal = Math.sin(i * 0.6 + rotAngle * 6) * 0.5 + 0.5;
-      const barLen = coreSurge
-        ? (8 + waveVal * 26 + Math.random() * 14)
-        : (4 + waveVal * 7);
+      const harmonic = Math.sin(i * 0.65 + rotAngle * 6) * 0.5 + 0.5;
+      const barLen = 4 + harmonic * (6 + energy * 34);
 
       const x1 = Math.cos(angle) * baseR;
       const y1 = Math.sin(angle) * baseR;
@@ -364,17 +440,16 @@ function renderCoreFX() {
       cctx.beginPath();
       cctx.moveTo(x1, y1);
       cctx.lineTo(x2, y2);
-      cctx.strokeStyle = coreSurge ? "#ff8596" : "rgba(255, 30, 56, 0.75)";
+      cctx.strokeStyle = energy > 0.25 ? "#ff8596" : "rgba(255, 30, 56, 0.78)";
       cctx.lineWidth = 2.4;
       cctx.lineCap = "round";
       cctx.shadowColor = "#ff1e38";
-      cctx.shadowBlur = coreSurge ? 14 : 6;
+      cctx.shadowBlur = 6 + energy * 16;
       cctx.stroke();
     }
     cctx.restore();
 
-    // 3. Pulsing 3D Plasma Nucleus in Center
-    const pulseR = coreSurge ? (28 + Math.sin(rotAngle * 18) * 5) : (23 + Math.sin(rotAngle * 5) * 2);
+    const pulseR = 22 + energy * 14;
     const grad = cctx.createRadialGradient(cx, cy, 2, cx, cy, pulseR + 18);
     grad.addColorStop(0, "#ffffff");
     grad.addColorStop(0.35, "#ff7588");
@@ -386,12 +461,12 @@ function renderCoreFX() {
     cctx.fillStyle = grad;
     cctx.fill();
 
-    rotAngle += coreSurge ? 0.035 : 0.01;
+    const speedMap = { idle: 0.01, listening: 0.022, thinking: 0.045, speaking: 0.035 };
+    rotAngle += speedMap[coreState] || 0.01;
   }
   requestAnimationFrame(renderCoreFX);
 }
 renderCoreFX();
-/* Speech & Session Management */
 const chat = document.getElementById("chat");
 const modelSelect = document.getElementById("modelSelect");
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -402,8 +477,17 @@ let activeRec = null;
 
 const WAKE_REGEX = /(jarvis|jarves|jarbis|জারভিস|জারবিস|জারভেস|জার্ভিস|জার্বিস|জার্ভেস|জার্ভিজ|জারভিজ)/i;
 
-if (localStorage.getItem("jarvis_model")) modelSelect.value = localStorage.getItem("jarvis_model");
+if (localStorage.getItem("jarvis_model")) {
+  const savedM = localStorage.getItem("jarvis_model");
+  if ([...modelSelect.options].some(o => o.value === savedM)) modelSelect.value = savedM;
+}
 document.getElementById("voiceState").textContent = voiceEnabled ? "ON" : "OFF";
+
+function setCoreState(state, statusLabel = "") {
+  coreState = state;
+  coreStage.setAttribute("data-state", state);
+  if (statusLabel) document.getElementById("liveStatus").textContent = statusLabel;
+}
 
 function stopAllRec() {
   if (activeRec) {
@@ -414,29 +498,52 @@ function stopAllRec() {
 
 function unlockAudio() {
   if ("speechSynthesis" in window) {
-    const u = new SpeechSynthesisUtterance("");
-    window.speechSynthesis.speak(u);
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
   }
 }
 
-function setSurge(val) {
-  coreSurge = val;
-  coreStage.classList.toggle("surge", val);
+function attachNote() {
+  const inp = document.getElementById("userInput");
+  inp.value = (inp.value ? inp.value + " " : "") + "[দ্রুত বিশ্লেষণ ও সংক্ষিপ্ত উত্তর দাও] ";
+  inp.focus();
+}
+
+async function openMemoryModal() {
+  try {
+    const res = await fetch("/memory");
+    const data = await res.json();
+    document.getElementById("memoryInput").value = data.notes || "";
+  } catch (e) {}
+  document.getElementById("memoryModal").classList.add("show");
+}
+
+function closeMemoryModal() {
+  document.getElementById("memoryModal").classList.remove("show");
+}
+
+async function saveMemory() {
+  const notes = document.getElementById("memoryInput").value;
+  await fetch("/memory", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ notes })
+  });
+  closeMemoryModal();
 }
 
 function openLiveMode(autoListen = true) {
   unlockAudio();
+  startMicMeter();
   stopAllRec();
   isLiveOpen = true;
   liveOverlay.classList.add("show");
-  if (autoListen) {
-    setTimeout(listenInLive, 200);
-  }
+  setCoreState("idle", "IDLE // READY");
+  if (autoListen) setTimeout(listenInLive, 220);
 }
 
 function closeLiveMode() {
   isLiveOpen = false;
-  setSurge(false);
+  setCoreState("idle", "IDLE // READY");
   stopAllRec();
   liveOverlay.classList.remove("show");
   document.getElementById("liveMicBtn").classList.remove("listening");
@@ -476,20 +583,18 @@ function speak(text, inLive = false) {
   utter.pitch = 0.78;
   utter.rate = 1.03;
   utter.onstart = () => {
-    setSurge(true);
-    if (inLive) document.getElementById("liveStatus").textContent = "JARVIS SPEAKING...";
+    if (inLive) setCoreState("speaking", "SPEAKING // JARVIS");
   };
   utter.onend = () => {
-    setSurge(false);
+    setCoreState("idle", "IDLE // READY");
     if (inLive && isLiveOpen) {
-      document.getElementById("liveStatus").textContent = "LISTENING...";
       setTimeout(listenInLive, 350);
     } else if (wakeMode && !isLiveOpen) {
       setTimeout(startWakeLoop, 400);
     }
   };
   utter.onerror = () => {
-    setSurge(false);
+    setCoreState("idle", "IDLE // READY");
     if (inLive && isLiveOpen) setTimeout(listenInLive, 400);
   };
   window.speechSynthesis.speak(utter);
@@ -498,6 +603,7 @@ function speak(text, inLive = false) {
 function toggleWake() {
   if (!SpeechRec) return alert("এই ব্রাউজারে ভয়েস সাপোর্ট নেই।");
   unlockAudio();
+  startMicMeter();
   wakeMode = !wakeMode;
   const el = document.getElementById("wakeState");
   el.textContent = wakeMode ? "ON" : "OFF";
@@ -560,6 +666,7 @@ function startWakeLoop() {
 function listenInLive() {
   if (!SpeechRec) return alert("ভয়েস ইনপুট সাপোর্ট করছে না।");
   unlockAudio();
+  startMicMeter();
   stopAllRec();
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 
@@ -570,14 +677,12 @@ function listenInLive() {
   rec.continuous = false;
 
   const btn = document.getElementById("liveMicBtn");
-  const statusEl = document.getElementById("liveStatus");
   const textEl = document.getElementById("liveText");
   let finalSpoken = "";
 
   rec.onstart = () => {
     btn.classList.add("listening");
-    setSurge(true);
-    statusEl.textContent = "LISTENING... কথা বলুন";
+    setCoreState("listening", "LISTENING // SPEAK NOW");
   };
 
   rec.onresult = (e) => {
@@ -591,32 +696,30 @@ function listenInLive() {
 
   rec.onerror = (e) => {
     btn.classList.remove("listening");
-    setSurge(false);
-    if (e.error === "not-allowed") statusEl.textContent = "MIC PERMISSION DENIED";
-    else if (e.error === "no-speech") statusEl.textContent = "কিছু শোনা যায়নি — আবার মাইক চাপুন";
-    else statusEl.textContent = "MIC ERROR (" + e.error + ") — আবার চাপুন";
+    if (e.error === "not-allowed") setCoreState("idle", "MIC PERMISSION DENIED");
+    else if (e.error === "no-speech") setCoreState("idle", "NO SPEECH // TAP MIC");
+    else setCoreState("idle", "MIC ERROR (" + e.error + ")");
   };
 
   rec.onend = () => {
     btn.classList.remove("listening");
-    setSurge(false);
     const cleanCmd = finalSpoken.trim();
     if (cleanCmd && isLiveOpen) {
       document.getElementById("userInput").value = cleanCmd;
       send(true);
     } else if (isLiveOpen) {
-      statusEl.textContent = "TAP MIC TO SPEAK";
+      setCoreState("idle", "IDLE // TAP MIC TO SPEAK");
     }
   };
 
-  try { rec.start(); } catch (e) { statusEl.textContent = "TAP MIC TO SPEAK"; }
+  try { rec.start(); } catch (e) { setCoreState("idle", "IDLE // TAP MIC"); }
 }
 
 function renderMsg(role, text) {
   const wrap = document.createElement("div");
   wrap.className = "msg-wrap " + (role === "user" ? "user" : "ai");
-  const tag = role === "user" ? "SAMIR" : "JARVIS";
-  const prefix = role === "user" ? "" : "<strong>JARVIS:</strong> ";
+  const tag = role === "user" ? "SAMIR" : "JARVIS-OS";
+  const prefix = role === "user" ? "" : "<strong>JARVIS-OS:</strong> ";
   wrap.innerHTML = `<div class="hud-tag">${tag}</div><div class="msg ${role === "user" ? "user" : "ai"}">${prefix}${text}</div>`;
   chat.appendChild(wrap);
   chat.scrollTop = chat.scrollHeight;
@@ -678,7 +781,7 @@ async function send(fromLive = false) {
 
   renderMsg("user", text);
   input.value = "";
-  if (fromLive) document.getElementById("liveStatus").textContent = "PROCESSING...";
+  if (fromLive) setCoreState("thinking", "THINKING // PROCESSING...");
 
   try {
     const res = await fetch("/chat", {
@@ -693,7 +796,10 @@ async function send(fromLive = false) {
     speak(data.reply, fromLive);
   } catch (e) {
     renderMsg("ai", "SYSTEM ERROR: " + e.message);
-    if (fromLive) document.getElementById("liveText").textContent = "ERROR: " + e.message;
+    if (fromLive) {
+      document.getElementById("liveText").textContent = "ERROR: " + e.message;
+      setCoreState("idle", "IDLE // ERROR");
+    }
   }
 }
 
